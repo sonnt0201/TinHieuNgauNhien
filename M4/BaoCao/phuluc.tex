@@ -1,0 +1,76 @@
+% =====================================================================
+\chapter{HƯỚNG DẪN CHẠY CODE}
+\label{app:code}
+% =====================================================================
+
+Code gồm hai file Python ở thư mục gốc của repo: \texttt{visualize\_pir.py} (đọc dữ liệu) và \texttt{kalman\_pir.py} (hiệu chuẩn, lọc, đánh giá, giao diện). Chỉ cần Python 3, NumPy và Matplotlib. Seed cố định là 6423.
+
+{\small
+\begin{verbatim}
+python kalman_pir.py calibrate              # tham số nhiễu
+python kalman_pir.py evaluate --out M4/BaoCao/hinh
+python kalman_pir.py gui tb/cot3            # giao diện
+\end{verbatim}
+}
+
+Lệnh \texttt{evaluate} sinh mọi hình và số liệu trong báo cáo:
+
+\begin{table}[!htb]
+\centering
+\caption{File do \texttt{kalman\_pir.py evaluate} sinh ra}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{File} & \textbf{Dùng ở} \\ \midrule
+\texttt{params.json} & Bảng~\ref{tab:thamso} \\
+\texttt{results.json} & Bảng~\ref{tab:pp}, \ref{tab:rmse}, \ref{tab:kenh}, \ref{tab:innov} \\
+\texttt{acf\_idle.png}, \texttt{psd\_idle.png} & Hình~\ref{fig:acf}, \ref{fig:psd} \\
+\texttt{mc\_example.png} & Hình~\ref{fig:mcex} (\texttt{mc\_rmse.png} dùng cho slide) \\
+\texttt{sensitivity.png}, \texttt{innovation\_acf.png} & Hình~\ref{fig:nhay}, \ref{fig:innov} \\
+\texttt{real\_example.png} & Hình~\ref{fig:real} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\chapter{BẢNG TIẾP THU PHẢN HỒI}
+% =====================================================================
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{1cm}LL@{}}
+\toprule
+\textbf{Mốc} & \textbf{Nhận xét của giảng viên} & \textbf{Cách nhóm xử lý} \\ \midrule
+M1 & (điền khi có nhận xét) & \\
+M2 & (điền khi có nhận xét) & \\
+M3 & (điền khi có nhận xét) & \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\chapter{KHAI BÁO SỬ DỤNG CÔNG CỤ AI}
+% =====================================================================
+
+Theo mục~8.4 của brief:
+\begin{itemize}
+  \item \textbf{Công cụ:} Claude (Anthropic), dùng qua Claude Code.
+  \item \textbf{Dùng cho:} viết mã nguồn \texttt{kalman\_pir.py}, sinh hình, soạn bản thảo báo cáo và slide, giải thích khái niệm.
+  \item Nhóm chịu trách nhiệm về toàn bộ nội dung và kết quả, và phải giải thích được công thức, code, lựa chọn tham số ở buổi hỏi đáp.
+\end{itemize}
+
+% =====================================================================
+\chapter{BẢN KHAI ĐÓNG GÓP}
+% =====================================================================
+
+\noindent\begin{tabularx}{\textwidth}{@{}LYY@{}}
+\toprule
+\textbf{Công việc} & \textbf{Nguyễn Thái Sơn} & \textbf{Vũ Minh Đức} \\ \midrule
+Hiệu chuẩn nhiễu (Chương~\ref{chap:thongke}) & ..\% & ..\% \\
+Thiết kế và lập trình bộ lọc (Chương~\ref{chap:pp}) & ..\% & ..\% \\
+Monte Carlo và đánh giá (Chương~\ref{chap:ketqua}) & ..\% & ..\% \\
+Báo cáo và slide & ..\% & ..\% \\
+\midrule
+\textbf{Tổng đóng góp ước tính} & ..\% & ..\% \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+Phần mỗi người làm chính: (điền) \\
+Xác nhận của cả hai thành viên: (họ tên)

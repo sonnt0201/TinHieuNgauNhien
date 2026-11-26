@@ -1,7 +1,5 @@
 % =====================================================================
 %  EE6423 – Bản mô tả bài toán 1 trang (M0), theo Phụ lục A của project brief
-%  Mạch PIR: đồ án tốt nghiệp "Thiết kế và triển khai hệ thống cảm biến PIR
-%  ứng dụng trong Smarthome" (Nguyễn Văn Mùng), Documents/do an.pdf, mục 3.2
 %  Biên dịch:  latexmk -xelatex EE6423_M0_MoTaBaiToan.tex
 % =====================================================================
 \documentclass[a4paper,10pt]{article}
@@ -41,7 +39,7 @@ cùng dải tần với tín hiệu.
 
 \muc{2. Hệ và cảm biến:}
 \begin{itemize}
-  \item \emph{Hệ/thiết bị:} nút PIR array (đồ án của Nguyễn Văn Mùng, ĐHBK Hà Nội): 1 cảm biến ở giữa và 4 cảm biến
+  \item \emph{Hệ/thiết bị:} nút PIR array: 1 cảm biến ở giữa và 4 cảm biến
         xung quanh nghiêng $30^\circ$, treo trần cao 2,4~m, giám sát vùng $3\times3$~m (lưới $6\times6$ ô, mỗi ô 0,5~m).
         Mỗi cảm biến có một mạch analog hai tầng LM358, đầu ra vào ADC 12~bit của ESP32 (5 kênh).
   \item \emph{Mạch khuếch đại -- lọc:} tầng 1 không đảo, $G_1 = 1 + 1\MO/47\kO \approx 22$, dải $0{,}072$ -- $15{,}9$~Hz
@@ -54,7 +52,7 @@ cùng dải tần với tín hiệu.
 
 \muc{3. Đại lượng cần ước lượng:} dạng sóng chuyển động $x[n]$ (mV, tại ngõ vào mạch) do người đi qua vùng nhìn của
 từng cảm biến: xung gần hình sin, tần số cỡ 0,5 -- 3~Hz, biên độ cỡ mV tùy khoảng cách và diện tích cơ thể. Từ $x[n]$ của
-5 kênh suy ra có/không có người và ô người đang đứng (vị trí, hướng đi). Số đo $y[n]$ (ADC) không cho trực tiếp $x[n]$:
+5 kênh suy ra có/không có người và ô người đang đứng (vị trí, hướng đi). Số đo $z[n]$ (ADC) không cho trực tiếp $x[n]$:
 đã nhân $\approx 750$ lần, bị lọc dải thông 1 -- 16~Hz và đảo dấu, cộng mức nghỉ $\approx 1500$ LSB và các nhiễu dưới đây.
 
 \muc{4. Các nguồn bất định dự kiến:}
@@ -68,11 +66,11 @@ từng cảm biến: xung gần hình sin, tần số cỡ 0,5 -- 3~Hz, biên đ
 
 \muc{5. Các chế độ vận hành dự kiến:} (1) nghỉ, không có người, 5 kênh dao động quanh $\approx 1500$ LSB (trong dải 1300 -- 1600);
 (2) người đi qua vùng giám sát theo quỹ đạo dọc cột, dọc hàng, đường chéo hoặc quỹ đạo kiểm thử, theo hai chiều;
-(3) điều kiện thay đổi: khoảng cách, tốc độ, nền nhiệt tăng dần, thiết bị điện gần đó bật/tắt làm biên độ 50~Hz đổi (chế độ này chỉ có trong mô phỏng).
+(3) điều kiện thay đổi: khoảng cách và tốc độ đi của người khác nhau giữa các lần đo.
 
-\muc{6. Nguồn dữ liệu và ground truth:} (a) \emph{Thật:} bộ dữ liệu của đồ án (73 kịch bản, khoảng 700 file CSV, 5 kênh, $f_s = 100$~Hz,
+\muc{6. Nguồn dữ liệu và ground truth:} (a) \emph{Thật:} bộ dữ liệu thu từ mảng cảm biến này (73 kịch bản, khoảng 700 file CSV, 5 kênh, $f_s = 100$~Hz,
 nhãn ô vị trí đồng bộ với video); chế độ nghỉ cho tham chiếu $x[n] = 0$ và thống kê nhiễu. (b) \emph{Mô phỏng:} Python (seed cố định) dựng chuỗi
-cảm biến $\to$ mạch hai tầng ở mục 2 $\to$ ADC, theo mô hình LTspice của đồ án; ground truth là $x[n]$ sạch.
+cảm biến $\to$ mạch hai tầng ở mục 2 $\to$ ADC; ground truth là $x[n]$ sạch.
 
 \muc{7. Tự kiểm tra theo checklist mục 4:}\\[2pt]
 \small
@@ -88,7 +86,7 @@ Dữ liệu hiệu chuẩn & \co & Đoạn nghỉ không người trong dữ li�
 \multicolumn{3}{@{}l}{\textit{Hồi III – Hành động}} \\
 Đại lượng theo thời gian & \co & $x[n]$ đổi theo thời gian, bị khuếch đại -- lọc và chìm trong nhiễu cùng dải tần. \\
 Mô hình thống kê/động học & \cc & Mạch là hệ tuyến tính đã biết (nhiều cực thực); $x[n]$ là chuỗi xung gần sin, mô hình trạng thái phù hợp cần kiểm chứng ở M2. \\
-Kịch bản thay đổi & \co & Quỹ đạo, tốc độ, khoảng cách người đổi; nền nhiệt trôi, biên độ 50~Hz đổi (mô phỏng). \\
+Kịch bản thay đổi & \co & Quỹ đạo, tốc độ, khoảng cách người đi đổi giữa các lần đo (dữ liệu thật). \\
 \multicolumn{3}{@{}l}{\textit{Đánh giá}} \\
 Có metric & \co & RMSE của $\hat{x}[n]$ so với ground truth, SNR trước/sau xử lý; trên dữ liệu thật: tỉ lệ phân biệt đúng nghỉ/có người theo nhãn ô. \\
 $\ge 2$ phương án & \cc & Dự kiến lọc theo thống kê dừng và lọc theo mô hình trạng thái; chọn ở M3. \\

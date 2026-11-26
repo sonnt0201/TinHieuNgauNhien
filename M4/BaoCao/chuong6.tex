@@ -1,0 +1,33 @@
+% =====================================================================
+\chapter{HẠN CHẾ VÀ KẾT LUẬN}
+\label{chap:ketluan}
+% =====================================================================
+
+\section{Hạn chế}
+
+\begin{itemize}
+  \item \textbf{Ước lượng ở đầu ra mạch.} Báo cáo ước lượng $y[n] = (h*x)[n]$, không ước lượng $x[n]$ ở ngõ vào. Muốn có $x[n]$ phải đưa đáp ứng của mạch vào $F$, $H$.
+  \item \textbf{Mô hình nhiễu.} AR(1) không khớp tự tương quan đo được; phép tách nhiễu trắng ở lag 0 cho phương sai âm.
+  \item \textbf{Mô hình tín hiệu.} Cực của AR(2) ($\Omega$ ứng với 1,5~Hz, $r = 0{,}97$) do nhóm chọn, chưa ước lượng từ dữ liệu.
+  \item \textbf{Dữ liệu bán thực.} Xung chèn là hình sin có cửa sổ qua mô hình mạch; chuyển động thật có thể có dạng khác. Đoạn nghỉ ngắn (2--5~s) nên mỗi lần thử ngắn.
+  \item \textbf{Mức nghỉ.} $\hat b$ coi là hằng trong một bản ghi, lấy bằng trung vị; trôi nền trong bản ghi không được mô hình hóa.
+  \item \textbf{Phạm vi.} Báo cáo chỉ gồm phần Kalman; chưa so sánh với lọc Wiener hay lọc thích nghi.
+\end{itemize}
+
+\section{Hướng phát triển}
+
+\begin{itemize}
+  \item Thay AR(1) bằng AR(2) hoặc bậc cao hơn cho nhiễu màu, ước lượng bằng LS hoặc ML (Buổi 6), rồi kiểm tra lại innovation.
+  \item Ước lượng cực của mô hình tín hiệu từ các đoạn có người.
+  \item Đưa mức nghỉ $b$ vào trạng thái dưới dạng bước ngẫu nhiên để bám trôi nền.
+  \item Dùng tương quan giữa 5 kênh (nhiễu chung) trong một bộ lọc nhiều kênh.
+  \item So sánh với lọc Wiener (Buổi 7) trên cùng bộ dữ liệu bán thực.
+\end{itemize}
+
+\section{Kết luận}
+
+\begin{enumerate}[label=\arabic*.]
+  \item Nhiễu lúc nghỉ của cả 5 kênh là \textbf{nhiễu màu mạnh} ($\hat\alpha = 0{,}89$--$0{,}96$, KTC 95\% hẹp), phổ dồn dưới 5~Hz, cùng dải với chuyển động. Thành phần điện lưới 50~Hz chỉ khoảng 0,2~LSB, không đáng kể.
+  \item Trên 4510 lần thử Monte Carlo, \textbf{KF2} (tín hiệu AR(2), nhiễu màu trong trạng thái) là phương án tốt nhất ở cả 5 kênh, giảm RMSE từ 21,44 xuống 20,58~LSB (khoảng 4\%). KF1 và trung bình trượt gần như không cải thiện.
+  \item Innovation của KF2 có trung bình 0 nhưng phương sai nhỏ hơn dự đoán và chưa trắng: mô hình nhiễu cần được làm tốt hơn trước khi có thể kỳ vọng cải thiện lớn hơn.
+\end{enumerate}

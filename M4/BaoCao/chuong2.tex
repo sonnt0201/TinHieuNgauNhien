@@ -1,0 +1,46 @@
+
+\section{Chuỗi đo}
+
+Chuỗi đo của mỗi kênh gồm: đầu thu D203S $\to$ mạch khuếch đại -- lọc hai tầng $\to$ ADC 12 bit, $f_s = 100$~Hz $\to$ xử lý số. Mạch là một hệ tuyến tính bất biến (LTI) gồm bốn đoạn bậc một nối tiếp (Bảng~\ref{tab:mach}), độ lợi trong dải thông khoảng 748 lần (57~dB). Tầng 2 là tầng đảo nên tín hiệu ra bị đảo dấu. Cầu chia đặt mức nghỉ ở $0{,}4\,V_{CC} \approx 1{,}3$~V.
+
+\begin{table}[!htb]
+\centering
+\caption{Bốn đoạn bậc một của mạch khuếch đại -- lọc}
+\label{tab:mach}
+\begin{tabularx}{0.9\textwidth}{@{}lcL@{}}
+\toprule
+\textbf{Đoạn} & \textbf{Tần số cắt (Hz)} & \textbf{Vai trò} \\ \midrule
+Tầng 1, thông cao & 0,072 & Chặn thành phần một chiều trước khi khuếch đại \\
+Tầng 1, thông thấp & 15,9 & Giới hạn băng thông trước tầng 2 \\
+Tầng 2, thông cao & 1,06 & Chặn trôi chậm, định mép dưới dải thông \\
+Tầng 2, thông thấp & 31,2 & Cắt thêm trước ADC \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong code, mạch được rời rạc hóa bằng biến đổi song tuyến (mỗi đoạn một bộ lọc bậc một) để tạo tín hiệu chuyển động giả lập ở Chương~\ref{chap:ketqua}.
+
+\section{Mô hình số đo}\label{sec:mohinh}
+
+Theo dạng cơ bản $z[n] = x[n] + b[n] + v[n]$ của brief (mục 6.2), mở rộng cho bài toán này, mô hình số đo của một kênh là
+\begin{equation}
+  z[n] = y[n] + b + c[n] + A\cos(\omega_\mathrm{hum} n + \varphi) + v[n], \qquad y[n] = (h*x)[n].
+  \label{eq:model}
+\end{equation}
+\begin{itemize}
+  \item $y[n]$: chuyển động sau mạch, bằng 0 khi không có người;
+  \item $b$: mức nghỉ, coi là hằng số trong một bản ghi (bản ghi chỉ dài 2--31~s);
+  \item $c[n] = \alpha c[n-1] + e[n]$: nhiễu màu AR(1), $e[n]$ trắng, phương sai $\sigma_e^2$;
+  \item $v[n]$: nhiễu đo trắng, phương sai $\sigma_v^2$;
+  \item $A\cos(\omega_\mathrm{hum} n + \varphi)$: điện lưới 50~Hz với pha ngẫu nhiên $\varphi \sim U[0, 2\pi)$.
+\end{itemize}
+
+\textbf{Lấy mẫu.} Với $f_s = 100$~Hz, $\omega_\mathrm{hum} = 2\pi\cdot 50/100 = \pi$ rad/mẫu, nên thành phần điện lưới trở thành $A\cos(\pi n + \varphi) = A\cos\varphi\cdot(-1)^n$: một dãy đổi dấu qua từng mẫu, biên độ nhìn thấy là $A\cos\varphi$. Hài 100~Hz chồng về $\omega = 0$ và hòa vào mức nghỉ. Chuyển động 0,5--3~Hz ứng với $\omega \le 0{,}06\pi$, được lấy mẫu dư.
+
+\section{Dữ liệu}\label{sec:dulieu}
+
+Bộ dữ liệu gồm 705 bản ghi không rỗng, thu theo 73 kịch bản đi lại (dọc cột, dọc hàng, đường chéo, quỹ đạo kiểm thử). Mỗi bản ghi có 7 cột: thời gian (bước 10~ms), 5 kênh ADC (Left, Right, Bottom, Top, Center) và nhãn vị trí \texttt{id}. Nhãn \texttt{id0} nghĩa là không có người trong lưới; \texttt{idXY} là ô người đang đứng.
+
+\textbf{Đoạn nghỉ.} Đoạn nghỉ là các mẫu \texttt{id0} liên tục, dài ít nhất 2~s, và kênh đang xét nằm trọn trong dải 1300--1600 LSB (dải coi là không có chuyển động). Có \textbf{1803 đoạn nghỉ} (mỗi kênh tính riêng), dài 2,0--5,3~s (trung vị 2,3~s), tổng cộng khoảng 4240 giây -- kênh. Các đoạn được chia ngẫu nhiên (seed 6423) thành hai nửa: \emph{nửa hiệu chuẩn} (901 đoạn) để ước lượng tham số và chọn tham số bộ lọc, \emph{nửa kiểm tra} (902 đoạn) để đánh giá.
+
+\textbf{Biên độ khi có người.} Để dữ liệu bán thực giống dữ liệu thật, báo cáo đo đỉnh $|z[n] - \hat b|$ của từng kênh trong lúc có người (nhãn khác \texttt{id0}) trên 3500 cặp bản ghi -- kênh. Phân vị 10\%, 50\% và 90\% là 49, 225 và 638~LSB. So với độ lệch chuẩn của nhiễu nghỉ (21--28~LSB, Chương~\ref{chap:thongke}), tín hiệu thường lớn hơn nhiễu nhiều lần.

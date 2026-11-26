@@ -1,0 +1,141 @@
+% =====================================================================
+\chapter{KẾT QUẢ VÀ ĐÁNH GIÁ}
+\label{chap:ketqua}
+% =====================================================================
+
+\section{Thiết kế Monte Carlo trên dữ liệu bán thực}
+
+Mỗi lần thử lấy một đoạn nghỉ thật và chèn vào đó một xung chuyển động đã biết (brief mục~5.4: mô phỏng hiệu chuẩn từ dữ liệu thật):
+\begin{enumerate}[label=\arabic*.]
+  \item Tạo $x[n]$ là một đoạn hình sin có cửa sổ Hann: tần số $f \sim U[0{,}5;\,3]$~Hz, dài 1--2 chu kỳ, vị trí bắt đầu ngẫu nhiên.
+  \item Cho $x[n]$ qua mô hình rời rạc của mạch (Bảng~\ref{tab:mach}) để được $y[n]$, rồi chỉnh biên độ để đỉnh $|y[n]|$ phân bố đều theo log trong khoảng 49--638~LSB (phân vị 10--90\% của đỉnh khi có người, Mục~\ref{sec:dulieu}).
+  \item Số đo $z[n] = $ đoạn nghỉ thật $+\, y[n]$; mức nghỉ $\hat b$ là trung vị của $z[n]$.
+  \item Chạy các phương án trên $d[n] = z[n] - \hat b$, tính RMSE giữa $\hy[n]$ và $y[n]$, bỏ 0,3~s đầu (bộ lọc chưa ổn định).
+\end{enumerate}
+Nửa hiệu chuẩn tạo 2 lần thử mỗi đoạn (1802 lần thử, dùng để chọn tham số). Nửa kiểm tra tạo 5 lần thử mỗi đoạn (\textbf{4510 lần thử}, dùng để đánh giá). Seed cố định là 6423, nên chạy lại cho đúng các con số dưới đây.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.86\textwidth]{mc_example.png}
+\caption{Một lần thử Monte Carlo (kênh Center): số đo, trung bình trượt, KF2 và $y[n]$ đã chèn}
+\label{fig:mcex}
+\end{figure}
+
+Hình~\ref{fig:mcex} là một lần thử điển hình. Có thể thấy trong đoạn nghỉ, nhiễu màu tạo ra những dao động chậm cỡ vài chục LSB, trông giống một phần của chuyển động. Đây là khó khăn chính của bài toán: nhiễu và tín hiệu nằm cùng dải tần.
+
+\section{Sai số ước lượng}
+
+\begin{table}[!htb]
+\centering
+\caption{RMSE trên nửa kiểm tra (4510 lần thử). Sai số là KTC 95\% của trung bình}
+\label{tab:rmse}
+\begin{tabularx}{\textwidth}{@{}lYYY@{}}
+\toprule
+\textbf{Phương án} & \textbf{RMSE (LSB)} & \textbf{Cải thiện (dB)} & \textbf{Tỉ lệ lần thử tốt hơn số đo thô} \\ \midrule
+Số đo thô        & 21,44 $\pm$ 0,40 & -- & -- \\
+Trung bình trượt & 21,44 $\pm$ 0,40 & 0,00 $\pm$ 0,00 & 20\% \\
+KF1              & 21,34 $\pm$ 0,40 & 0,05 $\pm$ 0,01 & 74\% \\
+KF2              & \textbf{20,58 $\pm$ 0,36} & \textbf{0,10 $\pm$ 0,04} & 72\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong Bảng~\ref{tab:rmse}, ``cải thiện'' là $20\log_{10}(\text{RMSE thô}/\text{RMSE})$ tính cho từng lần thử rồi lấy trung bình. Với $M = 1$, trung bình trượt trùng với số đo thô; tỉ lệ 20\% chỉ do sai khác làm tròn số học.
+
+
+\begin{table}[!htb]
+\centering
+\caption{RMSE trung bình (LSB) theo từng kênh, nửa kiểm tra}
+\label{tab:kenh}
+\begin{tabularx}{\textwidth}{@{}lYYYYY@{}}
+\toprule
+\textbf{Phương án} & \textbf{Left} & \textbf{Right} & \textbf{Bottom} & \textbf{Top} & \textbf{Center} \\ \midrule
+Số đo thô & 20,41 & 18,88 & 19,68 & 18,70 & 27,67 \\
+KF1       & 20,27 & 18,77 & 19,56 & 18,67 & 27,56 \\
+KF2       & 19,68 & 18,41 & 19,24 & 18,00 & 25,91 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kết quả (Bảng~\ref{tab:rmse} và \ref{tab:kenh}):
+\begin{itemize}
+  \item \textbf{KF2 tốt nhất ở cả 5 kênh}, giảm RMSE trung bình từ 21,44 xuống 20,58~LSB, tức khoảng 4\%. Khoảng tin cậy của KF2 và số đo thô không chồng nhau.
+  \item \textbf{Mức cải thiện nhỏ.} Trung bình theo lần thử chỉ 0,10~dB, và khoảng 28\% lần thử KF2 còn kém số đo thô.
+  \item KF1 gần như không khác số đo thô: để không làm méo tín hiệu lớn, $q$ phải rất lớn, khi đó bộ lọc gần như đi theo số đo.
+  \item Trung bình trượt không giúp được gì: làm trơn chỉ bỏ được nhiễu nhanh, mà nhiễu ở đây chủ yếu chậm.
+\end{itemize}
+
+\section{Độ nhạy với $Q$ và $R$}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\textwidth]{sensitivity.png}
+\caption{Trái: RMSE theo $q$ của KF1, KF2 (nửa hiệu chuẩn). Phải: RMSE của KF2 khi nhân $R$ với các hệ số từ 0,1 đến 100 (nửa kiểm tra)}
+\label{fig:nhay}
+\end{figure}
+
+Hình~\ref{fig:nhay} cho thấy:
+\begin{itemize}
+  \item \textbf{Theo $q$:} khi $q$ quá nhỏ, bộ lọc tin mô hình quá nhiều và nén tín hiệu lớn, RMSE tăng mạnh (tới 60--70~LSB). Khi $q$ lớn, cả hai bộ lọc tiến về số đo thô (khoảng 22,2~LSB trên nửa hiệu chuẩn). KF2 tốt nhất quanh $q \approx 10$--$30$.
+  \item \textbf{Theo $R$:} nhân $R$ từ 0,1 đến 10 lần, RMSE chỉ đổi từ 20,58 lên 20,59~LSB; nhân 100 lần mới tăng lên 20,75~LSB. Lý do: $R$ (không quá 3,1~LSB$^2$) rất nhỏ so với phần nhiễu màu đã nằm trong trạng thái ($\hat\sigma_e^2$ khoảng 40--90~LSB$^2$ mỗi bước), nên $R$ gần như không ảnh hưởng.
+\end{itemize}
+
+\section{Kiểm tra innovation}
+
+Chạy KF2 với tham số đã chọn trên các đoạn nghỉ của nửa kiểm tra (không chèn xung), rồi xét innovation chuẩn hóa $\nu_k/\sqrt{S_k}$. Nếu mô hình đúng, chuỗi này có trung bình 0, phương sai 1 và là nhiễu trắng (brief mục~5.4). Tự tương quan được so với dải $\pm1{,}96/\sqrt{N}$.
+
+\begin{table}[!htb]
+\centering
+\caption{Innovation chuẩn hóa của KF2 trên đoạn nghỉ của nửa kiểm tra}
+\label{tab:innov}
+\begin{tabularx}{\textwidth}{@{}lYYYY@{}}
+\toprule
+\textbf{Kênh} & \textbf{Trung bình} & \textbf{Phương sai} & $\hat\rho[1]$ & \textbf{Dải $\pm1{,}96/\sqrt N$} \\ \midrule
+Left   & $-0{,}004$ & 0,63 & $-0{,}200$ & $\pm 0{,}011$ \\
+Right  & $-0{,}002$ & 0,58 & $-0{,}050$ & $\pm 0{,}010$ \\
+Bottom & $-0{,}005$ & 0,58 & $\phantom{-}0{,}077$ & $\pm 0{,}010$ \\
+Top    & $-0{,}002$ & 0,55 & $-0{,}171$ & $\pm 0{,}011$ \\
+Center & $\phantom{-}0{,}000$ & 0,54 & $-0{,}012$ & $\pm 0{,}009$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.58\textwidth]{innovation_acf.png}
+\caption{Tự tương quan của innovation chuẩn hóa (KF2, kênh Center), đường đứt là dải $\pm1{,}96/\sqrt N$}
+\label{fig:innov}
+\end{figure}
+
+Theo Bảng~\ref{tab:innov} và Hình~\ref{fig:innov}:
+\begin{itemize}
+  \item \textbf{Trung bình gần 0:} bộ lọc không lệch.
+  \item \textbf{Phương sai 0,54--0,63, nhỏ hơn 1:} bộ lọc dự đoán sai số lớn hơn thực tế, tức là tổng $Q$, $R$ đang lớn hơn mức cần. Điều này khớp với việc $q$ được chọn để không làm méo tín hiệu lớn, không phải để khớp nhiễu nghỉ.
+  \item \textbf{Chưa trắng:} ở kênh Center, $\hat\rho$ tại lag 2--4 khoảng $-0{,}10$ đến $-0{,}16$, vượt xa dải $\pm0{,}009$. Các kênh khác cũng có $\hat\rho[1]$ ngoài dải. Mô hình AR(1) cho nhiễu màu chưa đủ, đúng như Chương~\ref{chap:thongke} đã chỉ ra.
+\end{itemize}
+
+\section{Kết quả trên dữ liệu thật}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\textwidth]{real_example.png}
+\caption{Một bản ghi thật (kịch bản tb/cot3, kênh Center) trước và sau lọc; vùng tô là lúc có người trong lưới}
+\label{fig:real}
+\end{figure}
+
+Hình~\ref{fig:real} là một bản ghi thật. KF2 bám sát số đo; ở đỉnh lớn nhất, biên độ giảm từ $-793$ xuống $-710$~LSB (khoảng 10\%). Trên dữ liệu thật không có giá trị thật của $y[n]$, nên không biết phần giảm này là bỏ nhiễu hay làm méo tín hiệu; Monte Carlo ở trên là cách định lượng điều đó.
+
+Script có giao diện để xem lần lượt các bản ghi và từng kênh trước và sau lọc:
+\begin{verbatim}
+python kalman_pir.py gui tb/cot3
+\end{verbatim}
+Cửa sổ có nút chọn kênh và nút chuyển bản ghi.
+
+\section{Thảo luận}
+
+Lọc Kalman chỉ cải thiện ít vì ba lý do, đều thấy được từ dữ liệu:
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Nhiễu và tín hiệu cùng dải tần.} PSD của nhiễu nghỉ dồn dưới 5~Hz (Hình~\ref{fig:psd}), chính là dải của chuyển động. Không bộ lọc tuyến tính nào tách được hai thành phần nếu chúng có phổ giống nhau; chỉ có thể tách nhờ khác biệt về mô hình động học.
+  \item \textbf{Tín hiệu lớn hơn nhiễu nhiều.} Đỉnh khi có người là 49--638~LSB, còn nhiễu nghỉ có độ lệch chuẩn khoảng 21~LSB. Ở mức tín hiệu này, sai số chủ yếu là nhiễu nền, và bộ lọc phải giữ $q$ lớn để không làm méo tín hiệu.
+  \item \textbf{Mô hình chưa khớp:} AR(1) không khớp ACF của nhiễu và innovation chưa trắng.
+\end{enumerate}

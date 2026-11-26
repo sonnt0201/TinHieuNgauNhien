@@ -1,0 +1,45 @@
+% =====================================================================
+\chapter{GIỚI THIỆU, MÔ HÌNH VÀ DỮ LIỆU}
+\label{chap:gioithieu}
+% =====================================================================
+
+\section{Hệ và cảm biến}
+
+Hệ được nghiên cứu là một nút cảm biến hồng ngoại thụ động (PIR) gồm 5 đầu thu D203S: một đầu thu ở giữa và bốn đầu thu xung quanh nghiêng $30^\circ$, treo trần ở độ cao 2,4~m, giám sát vùng sàn $3\times3$~m được chia thành lưới $6\times6$ ô (mỗi ô 0,5~m). Đầu thu D203S là đầu thu nhiệt điện hai phần tử, chỉ đáp ứng khi bức xạ hồng ngoại tới thay đổi, tức là khi có người di chuyển trong vùng nhìn. Tín hiệu ra của đầu thu chỉ cỡ mV, nên mỗi đầu thu có một mạch khuếch đại -- lọc hai tầng dùng LM358, rồi đưa vào ADC 12 bit của ESP32 với tần số lấy mẫu $f_s = 100$~Hz.
+
+Khi không có người, mỗi kênh dao động quanh một mức nghỉ khoảng 1470--1485 LSB (1 LSB $\approx$ 0,8~mV). Khi có người đi qua, tín hiệu dao động mạnh, đỉnh có thể tới vài trăm LSB.
+
+\section{Bài toán}
+
+Bài toán của phần này là \textbf{ước lượng thành phần chuyển động $y[n]$ ở đầu ra mạch, từ số đo $z[n]$ của từng kênh}. Số đo không cho trực tiếp $y[n]$ vì:
+\begin{itemize}
+  \item số đo chứa mức nghỉ $b$, khác nhau giữa các kênh và các lần đo;
+  \item nhiễu nội tại của đầu thu và op-amp đi qua mạch lọc trở thành \emph{nhiễu màu} $c[n]$, nằm cùng dải tần với tín hiệu chuyển động;
+  \item ngoài ra còn nhiễu trắng $v[n]$ (lượng tử hóa ADC, nhiễu rộng băng) và có thể có thành phần điện lưới 50~Hz.
+\end{itemize}
+
+Báo cáo chọn ước lượng $y[n]$ ở \emph{đầu ra} mạch, không ước lượng $x[n]$ ở ngõ vào. Lý do: ước lượng $x[n]$ đòi hỏi đưa toàn bộ đáp ứng của mạch $h$ vào mô hình trạng thái, vượt quá phạm vi của phần này. Giới hạn này được nêu lại ở Chương~\ref{chap:ketluan}.
+
+\section{Phạm vi và câu hỏi}
+
+Báo cáo này trình bày \textbf{phần lọc Kalman} của bài tập lớn. Theo yêu cầu ở mục~4 của brief \cite{brief}, cần ít nhất hai phương án, không tính phương án cơ sở (baseline). Hai phương án ở đây là hai bộ lọc Kalman với hai cấu trúc mô hình khác nhau, đây là một dạng ``hai phương án'' mà brief nêu làm ví dụ:
+\begin{itemize}
+  \item \textbf{KF1:} mô hình đơn giản, coi tín hiệu là bước ngẫu nhiên và gộp toàn bộ nhiễu thành nhiễu trắng;
+  \item \textbf{KF2:} mô hình tín hiệu AR(2) và đưa nhiễu màu $c[n]$ vào trạng thái.
+\end{itemize}
+Hai baseline là số đo thô (chỉ trừ mức nghỉ) và trung bình trượt.
+
+Các câu hỏi cần trả lời:
+\begin{enumerate}[label=\arabic*.]
+  \item Nhiễu lúc nghỉ có cấu trúc gì, tham số bao nhiêu, sai số bao nhiêu?
+  \item Lọc Kalman giảm sai số ước lượng $y[n]$ được bao nhiêu so với baseline?
+  \item Mô hình của bộ lọc có khớp với dữ liệu không (kiểm tra innovation)?
+\end{enumerate}
+
+\section{Chỉ số đánh giá}
+
+Dữ liệu thật không có giá trị thật của $y[n]$. Vì vậy báo cáo dùng hai cách đánh giá mà brief cho phép (mục~5.4):
+\begin{itemize}
+  \item \textbf{Dữ liệu bán thực:} chèn một xung chuyển động đã biết vào đoạn nghỉ thật, rồi tính RMSE giữa $\hy[n]$ và $y[n]$ đã chèn. Lặp lại nhiều lần (Monte Carlo) với seed cố định.
+  \item \textbf{Chỉ số không cần giá trị thật:} innovation của Kalman có trung bình 0, có phương sai đúng như bộ lọc dự đoán và có trắng hay không.
+\end{itemize}

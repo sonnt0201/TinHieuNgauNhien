@@ -1,0 +1,31 @@
+\addchap{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+
+Ký hiệu theo hướng dẫn project của học phần (gọi tắt là \emph{brief}) và bài giảng Buổi 2--6. Brief viết $x_k$ cho vector trạng thái; báo cáo in đậm $\bx_k$ để phân biệt với tín hiệu $x[n]$.
+
+\begin{longtable}{@{}p{3.2cm}p{9.4cm}p{2.2cm}@{}}
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Đơn vị} \\ \midrule
+\endhead
+$z[n]$ & Số đo: giá trị ADC 12 bit của một kênh & LSB \\
+$x[n]$ & Sóng chuyển động của người tại ngõ vào mạch & mV \\
+$y[n] = (h*x)[n]$ & Thành phần chuyển động ở đầu ra mạch, đại lượng cần ước lượng & LSB \\
+$b$ & Mức nghỉ (offset) của một kênh & LSB \\
+$c[n]$ & Nhiễu màu, mô hình AR(1): $c[n] = \alpha c[n-1] + e[n]$ & LSB \\
+$v[n]$ & Nhiễu đo trắng & LSB \\
+$A\cos(\omega_\mathrm{hum} n + \varphi)$ & Thành phần điện lưới 50~Hz, $\varphi$ là pha ngẫu nhiên & LSB \\
+$\alpha$ & Hệ số nhớ của AR(1) & -- \\
+$\sigma_e^2$, $\sigma_v^2$ & Phương sai của $e[n]$ và của $v[n]$ & LSB$^2$ \\
+$R_z[l]$, $\rho_z[l]$ & Tự tương quan và tự tương quan chuẩn hóa của số đo & LSB$^2$, -- \\
+$\hat\mu$, $\hat R_z[l]$, $\hat\alpha$ & Giá trị ước lượng từ bản ghi (dấu mũ = ước lượng) & \\
+$N_\mathrm{eff}$, $\kappa$ & Số mẫu hiệu dụng và hệ số trí nhớ, $N_\mathrm{eff} = N/\kappa$ & -- \\
+$\bx_k$ & Vector trạng thái của bộ lọc Kalman tại mẫu $k$ & \\
+$F$, $H$, $Q$, $R$ & Ma trận chuyển trạng thái, ma trận đo, hiệp phương sai nhiễu quá trình và nhiễu đo & \\
+$P_{k|k}$, $K_k$ & Hiệp phương sai sai số ước lượng và hệ số Kalman & \\
+$f_s$ & Tần số lấy mẫu, 100~Hz & Hz \\
+\midrule
+KF1, KF2 & Hai phương án lọc Kalman với hai cấu trúc mô hình (Chương~\ref{chap:pp}) & \\
+RMSE & Root mean square error -- căn quân phương sai số & LSB \\
+KTC & Khoảng tin cậy & \\
+ACF, PSD & Hàm tự tương quan, mật độ phổ công suất & \\
+\bottomrule
+\end{longtable}

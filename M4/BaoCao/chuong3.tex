@@ -1,0 +1,96 @@
+% =====================================================================
+\chapter{ĐẶC TRƯNG THỐNG KÊ VÀ MÔ HÌNH ĐÃ HIỆU CHUẨN}
+\label{chap:thongke}
+% =====================================================================
+
+Chương này ước lượng các tham số nhiễu từ nửa hiệu chuẩn của các đoạn nghỉ. Ở đoạn nghỉ $y[n] = 0$, nên theo~\eqref{eq:model} số đo chỉ còn $b + c[n] + A\cos\varphi\cdot(-1)^n + v[n]$.
+
+\section{Mức nghỉ và thành phần điện lưới}
+
+Với mỗi đoạn nghỉ dài $N$ mẫu, mức nghỉ được ước lượng bằng trung bình mẫu, và biên độ nhìn thấy của điện lưới bằng trung bình của số đo nhân $(-1)^n$:
+\begin{equation}
+  \hat\mu = \frac1N\sum_{n=0}^{N-1} z[n], \qquad
+  \widehat{A\cos\varphi} = \frac1N\sum_{n=0}^{N-1}\big(z[n]-\hat\mu\big)(-1)^n .
+\end{equation}
+Nhân với $(-1)^n$ biến thành phần điện lưới thành một hằng số, còn các thành phần khác trung bình về gần 0.
+
+Kết quả (Bảng~\ref{tab:thamso}): trung vị của $|\widehat{A\cos\varphi}|$ chỉ \textbf{0,17--0,24 LSB}, rất nhỏ so với độ lệch chuẩn của nhiễu nghỉ (21--28~LSB). Vì vậy \textbf{thành phần điện lưới được bỏ qua} trong mô hình lọc. Dữ liệu cho thấy thành phần này trong mô hình~\eqref{eq:model} là không cần.
+
+Mức nghỉ của 5 kênh nằm trong khoảng 1470--1484~LSB. Giữa các đoạn nghỉ của cùng một kênh, $\hat\mu$ dao động với độ lệch chuẩn 11--17~LSB, nên mỗi bản ghi phải ước lượng mức nghỉ riêng. Trong bộ lọc, $\hat b$ lấy bằng trung vị của số đo ở đoạn nghỉ của chính bản ghi đó.
+
+\section{Tự tương quan}
+
+Sau khi trừ $\hat\mu$ và thành phần điện lưới, phần còn lại $\tilde z[n]$ được dùng để ước lượng tự tương quan. Theo Buổi 5, dùng bộ ước lượng chia cho $N$ (chệch nhưng luôn là một tự tương quan hợp lệ) và chỉ đọc đến $|l| \le N/4$. Các đoạn nghỉ ngắn (trung vị 2,3~s) nên tổng các tích trễ được cộng dồn trên mọi đoạn của cùng một kênh, rồi chia cho tổng số mẫu:
+\begin{equation}
+  \hat R_z[l] = \frac{\sum_{\text{đoạn}}\sum_{n=l}^{N-1}\tilde z[n]\,\tilde z[n-l]}{\sum_{\text{đoạn}} N},
+  \qquad \hat\rho_z[l] = \frac{\hat R_z[l]}{\hat R_z[0]}, \qquad 0 \le l \le 25 .
+\end{equation}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.66\textwidth]{acf_idle.png}
+\caption{Tự tương quan chuẩn hóa của đoạn nghỉ (nửa hiệu chuẩn), 5 kênh, và mô hình AR(1) đã khớp cho kênh Center}
+\label{fig:acf}
+\end{figure}
+
+Hình~\ref{fig:acf} cho thấy $\hat\rho_z[1] \approx 0{,}92$--$0{,}96$: mẫu sau gần giống mẫu trước, nhiễu nghỉ là \textbf{nhiễu màu rất mạnh}. Sau 25 mẫu (0,25~s), tự tương quan vẫn còn 0,2--0,35. Tuy vậy, $\hat\rho_z[l]$ giảm gần như tuyến tính theo $l$, chậm hơn đường hàm mũ $\alpha^l$ của AR(1). Vậy AR(1) chỉ là mô hình gần đúng.
+
+\section{Mật độ phổ công suất}
+
+PSD được ước lượng bằng phương pháp Welch (Buổi 6) trên các đoạn nghỉ của kênh Center: đoạn con dài $L = 128$ mẫu (1,28~s, độ phân giải khoảng 0,78~Hz), cửa sổ Hann, chồng 50\%. Đoạn nghỉ ngắn (2--5~s) nên không chọn $L$ dài hơn; tổng cộng có 468 đoạn con.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.66\textwidth]{psd_idle.png}
+\caption{PSD Welch của đoạn nghỉ (kênh Center), so với PSD của mô hình AR(1) + nhiễu trắng và với dạng $|H|^2$ của mạch}
+\label{fig:psd}
+\end{figure}
+
+Hình~\ref{fig:psd} cho thấy:
+\begin{itemize}
+  \item công suất dồn ở dưới 5~Hz, tức là cùng dải với tín hiệu chuyển động (0,5--3~Hz);
+  \item không có vạch rõ ở 50~Hz, khớp với $|\widehat{A\cos\varphi}|$ rất nhỏ ở trên;
+  \item PSD giảm nhanh hơn dạng $|H|^2$ của mạch ở tần số cao, tức là nhiễu ở ngõ vào mạch cũng không phẳng;
+\end{itemize}
+
+\section{Tham số nhiễu}
+
+Với nhiễu màu AR(1) cộng nhiễu trắng, $R_z[0] = \sigma_c^2 + \sigma_v^2$ và $R_z[l] = \sigma_c^2\alpha^{|l|}$ khi $l \ge 1$, trong đó $\sigma_c^2 = \sigma_e^2/(1-\alpha^2)$ là phương sai của $c[n]$. Nhiễu trắng chỉ góp vào lag 0, nên dùng lag 1 và 2 để tách:
+\begin{equation}
+  \hat\alpha = \frac{\hat R_z[2]}{\hat R_z[1]}, \qquad
+  \hat\sigma_c^2 = \frac{\hat R_z[1]}{\hat\alpha}, \qquad
+  \hat\sigma_e^2 = \hat\sigma_c^2(1-\hat\alpha^2), \qquad
+  \hat\sigma_v^2 = \hat R_z[0] - \hat\sigma_c^2 .
+\end{equation}
+Các công thức này là phép tách đơn giản do nhóm suy ra từ mô hình. Sai số của từng tham số được ước lượng bằng bootstrap theo đoạn: lấy mẫu lại các đoạn nghỉ 500 lần (seed cố định) và tính lại, khoảng tin cậy 95\% là phân vị 2,5\% và 97,5\%.
+
+\begin{table}[!htb]
+\centering
+\caption{Tham số nhiễu ước lượng từ nửa hiệu chuẩn ($\hat\sigma_e^2$, $\hat\sigma_v^2$ tính bằng LSB$^2$; $\hat\sigma_z$, $|\widehat{A\cos\varphi}|$ bằng LSB)}
+\label{tab:thamso}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Kênh} & \textbf{Số đoạn} & $\hat\alpha$ (KTC 95\%) & $\hat\sigma_e^2$ (KTC 95\%) & $\hat\sigma_v^2$ thô & $\hat\sigma_z$ & $|\widehat{A\cos\varphi}|$ \\ \midrule
+Left   & 156 & 0,945 (0,923; 0,960) & 65,3 (48,5; 85,6)  & 3,1    & 24,7 & 0,23 \\
+Right  & 169 & 0,931 (0,914; 0,945) & 68,5 (56,7; 82,4)  & --4,3  & 22,6 & 0,19 \\
+Bottom & 179 & 0,894 (0,868; 0,915) & 88,4 (72,0; 107,4) & --12,5 & 20,7 & 0,24 \\
+Top    & 188 & 0,964 (0,957; 0,971) & 38,0 (33,4; 43,4)  & 0,3    & 23,2 & 0,17 \\
+Center & 209 & 0,946 (0,938; 0,953) & 81,4 (71,0; 92,9)  & --5,9  & 27,8 & 0,20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nhận xét về Bảng~\ref{tab:thamso}:
+\begin{itemize}
+  \item $\hat\alpha = 0{,}89$--$0{,}96$, khoảng tin cậy hẹp. Hệ số trí nhớ $\kappa = (1+\alpha)/(1-\alpha)$ vì vậy khoảng 18--55 (Buổi 5): một đoạn nghỉ 200 mẫu chỉ tương đương 4--11 mẫu độc lập khi ước lượng mức nghỉ.
+  \item $\hat\sigma_v^2$ ra \textbf{âm} ở 3 kênh, và khoảng tin cậy bootstrap cũng âm hoàn toàn: Right $(-7{,}3;\,-2{,}0)$, Bottom $(-16{,}8;\,-9{,}1)$, Center $(-8{,}3;\,-3{,}8)$. Phương sai không thể âm, nên đây là dấu hiệu mô hình AR(1) + trắng không khớp (cùng kết luận với Hình~\ref{fig:acf}). Trong bộ lọc, $\sigma_v^2$ được đặt bằng $\max(\hat\sigma_v^2, 1/12)$~LSB$^2$, với $1/12$~LSB$^2$ là phương sai lượng tử hóa của ADC.
+\end{itemize}
+
+\section{Mô hình đã hiệu chuẩn}
+
+Mô hình dùng cho bộ lọc là~\eqref{eq:model} bỏ thành phần điện lưới, với $\hat b$ theo từng bản ghi và $\hat\alpha$, $\hat\sigma_e^2$, $\hat\sigma_v^2$ theo từng kênh ở Bảng~\ref{tab:thamso}.
+\begin{itemize}
+  \item \textbf{Giả thiết được dữ liệu ủng hộ:} nhiễu nghỉ có trung bình ổn định trong một đoạn, nhiễu có nhớ mạnh, thành phần điện lưới không đáng kể.
+  \item \textbf{Giả thiết không được ủng hộ:} nhiễu màu đúng dạng AR(1), và tồn tại một nhiễu trắng tách được ở lag 0. Kết quả lọc ở Chương~\ref{chap:ketqua} phải được đọc với giới hạn này.
+\end{itemize}

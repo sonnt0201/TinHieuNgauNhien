@@ -6,11 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Coursework for EE6423 (random signals / estimation) built around a 5-channel PIR (passive infrared) motion-sensor array. There is no build system, test suite or linter. The pieces are:
 
-- `M0/EE6423_M0_MoTaBaiToan.tex`: the one-page problem statement (milestone M0). It follows Appendix A of `Documents/ee6423_project_brief 1.pdf` and must stay on **one page**. The PDF is committed alongside the source.
+- `M0/EE6423_M0_MoTaBaiToan.tex`: the one-page problem statement (milestone M0). It follows Appendix A of `Documents/ee6423_project_brief 1.pdf` and must stay on **one page**. The PDF is committed alongside the source. `M0/EE6423_M0_MoTaBaiToan_Slide.pptx` is a 12-slide version of the same content, built from the M1 deck's template; keep it in sync with the `.tex`.
 - `Documents/EE6423_M1_MiniProposal_D203S.pptx`: the M1 mini-proposal deck, kept consistent with M0 (D203S, fs = 100 Hz, 50 Hz mains at Nyquist). Edit it in place with python-pptx so the HUST template, Quicksand font and red/orange styling stay untouched.
+- `.claude/skills/pptx-design-system/`: the slide design system (Quicksand fonts, airy layout, SVG Repo icons) plus `scripts/pptx_helpers.py`. Read it before creating or editing any slide.
 - `Dataset/`: recordings from the sensor array plus throwaway per-folder plotting scripts. It is a **nested git repo** with its own history (remote `Mungnv212894/AI`, the thesis author's repo). Don't `git add` it from the parent. Treat it as read-only input.
 - `Documents/`: reference PDFs/slides. `do an.pdf` (Nguyễn Văn Mùng's thesis) is the source for the circuit and the data-collection protocol (chapter 3).
 - `visualize_pir.py`: the real analysis/plotting tool (see below). Output goes to `figures/` (git-ignored).
+- `kalman_pir.py`: the Kalman part of the final project (M4): noise calibration from `id0` segments, KF1/KF2 plus baselines, Monte Carlo on real idle noise with injected pulses, a matplotlib GUI. `python kalman_pir.py evaluate --out M4/BaoCao/hinh` regenerates every figure and number in `M4/BaoCao/` (LaTeX report, form copied from `ClassProj_PIR/BaoCao`) and `M4/EE6423_M4_Kalman_Slide.pptx`. See `README.md`.
 
 The `M0` text and all folder names are Vietnamese. Keep new prose in Vietnamese to match.
 
@@ -27,6 +29,16 @@ cd M0 && latexmk -xelatex EE6423_M0_MoTaBaiToan.tex   # needs Times New Roman an
 ```
 
 Add `--show` to open matplotlib windows instead of only saving PNGs. On Windows, Python's default console encoding breaks Vietnamese output; the script reconfigures stdout itself.
+
+## Notation (follow the lectures and the project brief, don't invent symbols)
+
+Course material is in `Documents/s01..s05_*_student.pdf` (lectures) and `Documents/ee6423_project_brief 1.pdf`. Every report, slide and explanation must use their symbols. Check them before introducing a new one.
+
+- "The brief" is `Documents/ee6423_project_brief 1.pdf` (the project handout, not a lecture). Where the brief and the lectures differ, follow the brief and say so.
+- Measurement model: `z[n] = y[n] + b[n] + c[n] + A cos(ω_hum·n + φ) + v[n]`, with `y[n] = (h∗x)[n]` the circuit output (LTI, lecture 4) and `x[n]` the quantity to estimate (ground truth). The mains term uses the brief's `ω_hum` and `φ` (Appendix B.1, p.14).
+- `z[n]` measurement (ADC, LSB; brief p.8). `b[n]` offset/drift. `c[n]` coloured noise, AR(1): `c[n] = α c[n−1] + e[n]` (brief Appendix B.4, p.15), with parameters `α, σ_e², σ_v²`. `v[n]` white measurement noise (brief p.14–15). `w[n]` is the lectures' white noise. `φ ~ U[0, 2π)`, `ω_hum = 2π·50/fs = π`, so the mains term is `A cosφ·(−1)ⁿ`.
+- Statistics: `R_z[l]`, `C_z[l]`, `ρ_z[l]`, `S(e^{jω})`; estimates carry a hat (`μ̂`, `σ̂²`, `R̂_z[l]`, `ρ̂_z[l]`); `N_eff = N/κ`, `κ ≈ (1+α)/(1−α)`. Estimate `R̂` by dividing by N, read only `|l| ≤ N/4`, and never sum `ρ̂` over all lags (it sums to 0).
+- Lectures 3–5 use `v[n]` for the coloured tacho noise. The brief and this project use `c[n]` (coloured) and `v[n]` (white) because the PIR data has both. Say so when the two differ.
 
 ## Hardware (what the data measures)
 

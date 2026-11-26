@@ -1,0 +1,110 @@
+% =====================================================================
+%  BÁO CÁO BÀI TẬP LỚN CUỐI KỲ (M4), PHẦN LỌC KALMAN – EE6423
+%  Biên dịch:  latexmk -xelatex main.tex
+%  Hình trong hinh/ sinh bởi:  python kalman_pir.py evaluate --out M4/BaoCao/hinh
+% =====================================================================
+\documentclass[a4paper,fontsize=13pt,oneside,numbers=noendperiod,
+  chapterprefix=false,headings=normal,listof=totoc,bibliography=totoc]{scrreprt}
+
+% ------------------------------------------------------------ ngôn ngữ, font
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.9]
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Termes Math}
+\usepackage{icomma}
+
+% ------------------------------------------------------------ trang in
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,
+  headheight=16pt,footskip=1.2cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0pt plus 1pt}
+\usepackage{indentfirst}
+\setlength{\emergencystretch}{2.5em}
+
+% ------------------------------------------------------------ tiêu đề chương
+\renewcommand*{\raggedchapter}{\centering}
+\setkomafont{disposition}{\rmfamily\bfseries}
+\setkomafont{chapter}{\fontsize{16}{20}\selectfont}
+\setkomafont{section}{\fontsize{14}{17}\selectfont}
+\setkomafont{subsection}{\fontsize{13}{16}\selectfont}
+\renewcommand*{\chapterformat}{\MakeUppercase{\chapapp}~\thechapter.\enskip}
+\RedeclareSectionCommand[beforeskip=0pt,afterskip=18pt]{chapter}
+\RedeclareSectionCommand[beforeskip=12pt,afterskip=6pt]{section}
+\RedeclareSectionCommand[beforeskip=8pt,afterskip=4pt]{subsection}
+\newcommand*{\chapterentrynumberformat}[1]{\MakeUppercase{\chapapp}~#1\unskip.\enskip}
+\DeclareTOCStyleEntry[entrynumberformat=\chapterentrynumberformat,
+  dynnumwidth,beforeskip=6pt]{chapter}{chapter}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{3}
+
+% ------------------------------------------------------------ đầu/chân trang
+\usepackage[headsepline]{scrlayer-scrpage}
+\clearpairofpagestyles
+\ihead{\small\itshape EE6423 -- Lọc Kalman cho tín hiệu cảm biến PIR}
+\ohead{\small\itshape Nguyễn Thái Sơn, Vũ Minh Đức}
+\cfoot*{\pagemark}
+\setkomafont{pageheadfoot}{\normalfont}
+
+% ------------------------------------------------------------ hình, bảng
+\usepackage{graphicx}
+\graphicspath{{hinh/}}
+\usepackage{float}
+\usepackage[labelsep=period,font=small,labelfont=bf,justification=centering]{caption}
+\captionsetup[table]{position=top,skip=4pt}
+\captionsetup[figure]{skip=6pt}
+\usepackage{booktabs,tabularx,array,longtable}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.2cm}
+\setlist[itemize]{label=–}
+\usepackage{xcolor}
+\definecolor{bkred}{RGB}{190,30,45}
+
+% ------------------------------------------------------------ khác
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{xurl}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Lọc Kalman cho tín hiệu cảm biến PIR},
+  pdfauthor={Nguyễn Thái Sơn, Vũ Minh Đức}}
+
+% ký hiệu
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\hy}{\hat{y}}
+
+\begin{document}
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\appendixname}{Phụ lục}
+\input{bia.tex}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+\tableofcontents
+\listoffigures
+\listoftables
+\input{kyhieu.tex}
+
+\cleardoublepage
+\pagenumbering{arabic}
+\input{chuong1.tex}
+\input{chuong2.tex}
+\input{chuong3.tex}
+\input{chuong4.tex}
+\input{chuong5.tex}
+\input{chuong6.tex}
+\input{tailieu.tex}
+\appendix
+\input{phuluc.tex}
+\end{document}
