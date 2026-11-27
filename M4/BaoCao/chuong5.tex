@@ -17,7 +17,7 @@ Nửa hiệu chuẩn tạo 2 lần thử mỗi đoạn (1802 lần thử, dùng 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.86\textwidth]{mc_example.png}
-\caption{Một lần thử Monte Carlo (kênh Center): số đo, trung bình trượt, KF2 và $y[n]$ đã chèn}
+\caption{Một lần thử Monte Carlo (kênh Center): số đo, Wiener FIR, Kalman và $y[n]$ đã chèn}
 \label{fig:mcex}
 \end{figure}
 
@@ -34,8 +34,8 @@ Hình~\ref{fig:mcex} là một lần thử điển hình. Có thể thấy trong
 \textbf{Phương án} & \textbf{RMSE (LSB)} & \textbf{Cải thiện (dB)} & \textbf{Tỉ lệ lần thử tốt hơn số đo thô} \\ \midrule
 Số đo thô        & 21,44 $\pm$ 0,40 & -- & -- \\
 Trung bình trượt & 21,44 $\pm$ 0,40 & 0,00 $\pm$ 0,00 & 20\% \\
-KF1              & 21,34 $\pm$ 0,40 & 0,05 $\pm$ 0,01 & 74\% \\
-KF2              & \textbf{20,58 $\pm$ 0,36} & \textbf{0,10 $\pm$ 0,04} & 72\% \\
+Wiener FIR       & 20,97 $\pm$ 0,39 & 0,12 $\pm$ 0,01 & 81\% \\
+Kalman           & \textbf{20,58 $\pm$ 0,36} & \textbf{0,10 $\pm$ 0,04} & 72\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -51,17 +51,17 @@ Trong Bảng~\ref{tab:rmse}, ``cải thiện'' là $20\log_{10}(\text{RMSE thô}
 \toprule
 \textbf{Phương án} & \textbf{Left} & \textbf{Right} & \textbf{Bottom} & \textbf{Top} & \textbf{Center} \\ \midrule
 Số đo thô & 20,41 & 18,88 & 19,68 & 18,70 & 27,67 \\
-KF1       & 20,27 & 18,77 & 19,56 & 18,67 & 27,56 \\
-KF2       & 19,68 & 18,41 & 19,24 & 18,00 & 25,91 \\
+Wiener FIR & 20,05 & 18,59 & 19,43 & 18,46 & 26,63 \\
+Kalman       & 19,68 & 18,41 & 19,24 & 18,00 & 25,91 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 Kết quả (Bảng~\ref{tab:rmse} và \ref{tab:kenh}):
 \begin{itemize}
-  \item \textbf{KF2 tốt nhất ở cả 5 kênh}, giảm RMSE trung bình từ 21,44 xuống 20,58~LSB, tức khoảng 4\%. Khoảng tin cậy của KF2 và số đo thô không chồng nhau.
-  \item \textbf{Mức cải thiện nhỏ.} Trung bình theo lần thử chỉ 0,10~dB, và khoảng 28\% lần thử KF2 còn kém số đo thô.
-  \item KF1 gần như không khác số đo thô: để không làm méo tín hiệu lớn, $q$ phải rất lớn, khi đó bộ lọc gần như đi theo số đo.
+  \item \textbf{Kalman tốt nhất ở cả 5 kênh}, giảm RMSE trung bình từ 21,44 xuống 20,58~LSB, tức khoảng 4\%. Khoảng tin cậy của Kalman và số đo thô không chồng nhau.
+  \item \textbf{Mức cải thiện nhỏ.} Trung bình theo lần thử chỉ 0,10~dB, và khoảng 28\% lần thử Kalman còn kém số đo thô.
+  \item \textbf{Wiener FIR đứng thứ hai}, RMSE 20,97~LSB (khoảng 2\%), và có tỉ lệ lần thử tốt hơn số đo thô cao nhất (81\%): với $M = 1$ nó chỉ thu nhỏ số đo một chút nên hiếm khi làm kết quả tệ đi.
   \item Trung bình trượt không giúp được gì: làm trơn chỉ bỏ được nhiễu nhanh, mà nhiễu ở đây chủ yếu chậm.
 \end{itemize}
 
@@ -70,23 +70,23 @@ Kết quả (Bảng~\ref{tab:rmse} và \ref{tab:kenh}):
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.8\textwidth]{sensitivity.png}
-\caption{Trái: RMSE theo $q$ của KF1, KF2 (nửa hiệu chuẩn). Phải: RMSE của KF2 khi nhân $R$ với các hệ số từ 0,1 đến 100 (nửa kiểm tra)}
+\caption{Trái: RMSE theo $q$ của Kalman (nửa hiệu chuẩn). Phải: RMSE của Kalman khi nhân $R$ với các hệ số từ 0,1 đến 100 (nửa kiểm tra)}
 \label{fig:nhay}
 \end{figure}
 
 Hình~\ref{fig:nhay} cho thấy:
 \begin{itemize}
-  \item \textbf{Theo $q$:} khi $q$ quá nhỏ, bộ lọc tin mô hình quá nhiều và nén tín hiệu lớn, RMSE tăng mạnh (tới 60--70~LSB). Khi $q$ lớn, cả hai bộ lọc tiến về số đo thô (khoảng 22,2~LSB trên nửa hiệu chuẩn). KF2 tốt nhất quanh $q \approx 10$--$30$.
+  \item \textbf{Theo $q$:} khi $q$ quá nhỏ, bộ lọc tin mô hình quá nhiều và nén tín hiệu lớn, RMSE tăng mạnh (tới 60--70~LSB). Khi $q$ lớn, bộ lọc tiến về số đo thô (khoảng 22,2~LSB trên nửa hiệu chuẩn). Kalman tốt nhất quanh $q \approx 10$--$30$.
   \item \textbf{Theo $R$:} nhân $R$ từ 0,1 đến 10 lần, RMSE chỉ đổi từ 20,58 lên 20,59~LSB; nhân 100 lần mới tăng lên 20,75~LSB. Lý do: $R$ (không quá 3,1~LSB$^2$) rất nhỏ so với phần nhiễu màu đã nằm trong trạng thái ($\hat\sigma_e^2$ khoảng 40--90~LSB$^2$ mỗi bước), nên $R$ gần như không ảnh hưởng.
 \end{itemize}
 
 \section{Kiểm tra innovation}
 
-Chạy KF2 với tham số đã chọn trên các đoạn nghỉ của nửa kiểm tra (không chèn xung), rồi xét innovation chuẩn hóa $\nu_k/\sqrt{S_k}$. Nếu mô hình đúng, chuỗi này có trung bình 0, phương sai 1 và là nhiễu trắng (brief mục~5.4). Tự tương quan được so với dải $\pm1{,}96/\sqrt{N}$.
+Chạy Kalman với tham số đã chọn trên các đoạn nghỉ của nửa kiểm tra (không chèn xung), rồi xét innovation chuẩn hóa $\nu_k/\sqrt{S_k}$. Nếu mô hình đúng, chuỗi này có trung bình 0, phương sai 1 và là nhiễu trắng (brief mục~5.4). Tự tương quan được so với dải $\pm1{,}96/\sqrt{N}$.
 
 \begin{table}[!htb]
 \centering
-\caption{Innovation chuẩn hóa của KF2 trên đoạn nghỉ của nửa kiểm tra}
+\caption{Innovation chuẩn hóa của Kalman trên đoạn nghỉ của nửa kiểm tra}
 \label{tab:innov}
 \begin{tabularx}{\textwidth}{@{}lYYYY@{}}
 \toprule
@@ -103,7 +103,7 @@ Center & $\phantom{-}0{,}000$ & 0,54 & $-0{,}012$ & $\pm 0{,}009$ \\
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.58\textwidth]{innovation_acf.png}
-\caption{Tự tương quan của innovation chuẩn hóa (KF2, kênh Center), đường đứt là dải $\pm1{,}96/\sqrt N$}
+\caption{Tự tương quan của innovation chuẩn hóa (Kalman, kênh Center), đường đứt là dải $\pm1{,}96/\sqrt N$}
 \label{fig:innov}
 \end{figure}
 
@@ -119,23 +119,23 @@ Theo Bảng~\ref{tab:innov} và Hình~\ref{fig:innov}:
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.8\textwidth]{real_example.png}
-\caption{Một bản ghi thật (kịch bản tb/cot3, kênh Center) trước và sau lọc; vùng tô là lúc có người trong lưới}
+\caption{Một bản ghi thật (kịch bản tb/cot3, kênh Center) trước và sau lọc bằng Wiener FIR và Kalman; vùng tô là lúc có người trong lưới}
 \label{fig:real}
 \end{figure}
 
-Hình~\ref{fig:real} là một bản ghi thật. KF2 bám sát số đo; ở đỉnh lớn nhất, biên độ giảm từ $-793$ xuống $-710$~LSB (khoảng 10\%). Trên dữ liệu thật không có giá trị thật của $y[n]$, nên không biết phần giảm này là bỏ nhiễu hay làm méo tín hiệu; Monte Carlo ở trên là cách định lượng điều đó.
+Hình~\ref{fig:real} là một bản ghi thật. Wiener và Kalman đều bám sát số đo; ở đỉnh lớn nhất, biên độ giảm từ $-793$ xuống $-746$~LSB với Wiener (khoảng 6\%) và $-710$~LSB với Kalman (khoảng 10\%). Trên dữ liệu thật không có giá trị thật của $y[n]$, nên không biết phần giảm này là bỏ nhiễu hay làm méo tín hiệu; Monte Carlo ở trên là cách định lượng điều đó.
 
 Script có giao diện để xem lần lượt các bản ghi và từng kênh trước và sau lọc:
 \begin{verbatim}
-python kalman_pir.py gui tb/cot3
+python DataFilter/main.py gui tb/cot3
 \end{verbatim}
 Cửa sổ có nút chọn kênh và nút chuyển bản ghi.
 
 \section{Thảo luận}
 
-Lọc Kalman chỉ cải thiện ít vì ba lý do, đều thấy được từ dữ liệu:
+Wiener và Kalman chỉ cải thiện ít vì ba lý do, đều thấy được từ dữ liệu:
 \begin{enumerate}[label=\arabic*.]
   \item \textbf{Nhiễu và tín hiệu cùng dải tần.} PSD của nhiễu nghỉ dồn dưới 5~Hz (Hình~\ref{fig:psd}), chính là dải của chuyển động. Không bộ lọc tuyến tính nào tách được hai thành phần nếu chúng có phổ giống nhau; chỉ có thể tách nhờ khác biệt về mô hình động học.
   \item \textbf{Tín hiệu lớn hơn nhiễu nhiều.} Đỉnh khi có người là 49--638~LSB, còn nhiễu nghỉ có độ lệch chuẩn khoảng 21~LSB. Ở mức tín hiệu này, sai số chủ yếu là nhiễu nền, và bộ lọc phải giữ $q$ lớn để không làm méo tín hiệu.
-  \item \textbf{Mô hình chưa khớp:} AR(1) không khớp ACF của nhiễu và innovation chưa trắng.
+  \item \textbf{Mô hình chưa khớp:} AR(1) không khớp ACF của nhiễu, innovation chưa trắng, và tự tương quan của chuyển động thật khác xung giả lập nên Wiener chỉ còn một hệ số.
 \end{enumerate}

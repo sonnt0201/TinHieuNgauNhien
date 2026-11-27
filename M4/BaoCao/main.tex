@@ -1,7 +1,7 @@
 % =====================================================================
-%  BÁO CÁO BÀI TẬP LỚN CUỐI KỲ (M4), PHẦN LỌC KALMAN – EE6423
+%  BÁO CÁO BÀI TẬP LỚN CUỐI KỲ (M4), LỌC WIENER VÀ KALMAN – EE6423
 %  Biên dịch:  latexmk -xelatex main.tex
-%  Hình trong hinh/ sinh bởi:  python kalman_pir.py evaluate --out M4/BaoCao/hinh
+%  Hình trong hinh/ sinh bởi:  python DataFilter/main.py evaluate --out M4/BaoCao/hinh
 % =====================================================================
 \documentclass[a4paper,fontsize=13pt,oneside,numbers=noendperiod,
   chapterprefix=false,headings=normal,listof=totoc,bibliography=totoc]{scrreprt}
@@ -47,7 +47,7 @@
 % ------------------------------------------------------------ đầu/chân trang
 \usepackage[headsepline]{scrlayer-scrpage}
 \clearpairofpagestyles
-\ihead{\small\itshape EE6423 -- Lọc Kalman cho tín hiệu cảm biến PIR}
+\ihead{\small\itshape EE6423 -- Lọc Wiener và Kalman cho tín hiệu PIR}
 \ohead{\small\itshape Nguyễn Thái Sơn, Vũ Minh Đức}
 \cfoot*{\pagemark}
 \setkomafont{pageheadfoot}{\normalfont}
@@ -74,7 +74,7 @@
 \usetikzlibrary{calc}
 \usepackage{xurl}
 \usepackage[hidelinks,unicode]{hyperref}
-\hypersetup{pdftitle={Lọc Kalman cho tín hiệu cảm biến PIR},
+\hypersetup{pdftitle={Lọc Wiener và Kalman cho tín hiệu cảm biến PIR},
   pdfauthor={Nguyễn Thái Sơn, Vũ Minh Đức}}
 
 % ký hiệu

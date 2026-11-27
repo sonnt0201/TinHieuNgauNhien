@@ -20,7 +20,7 @@ Mức nghỉ của 5 kênh nằm trong khoảng 1470--1484~LSB. Giữa các đo�
 
 \section{Tự tương quan}
 
-Sau khi trừ $\hat\mu$ và thành phần điện lưới, phần còn lại $\tilde z[n]$ được dùng để ước lượng tự tương quan. Theo Buổi 5, dùng bộ ước lượng chia cho $N$ (chệch nhưng luôn là một tự tương quan hợp lệ) và chỉ đọc đến $|l| \le N/4$. Các đoạn nghỉ ngắn (trung vị 2,3~s) nên tổng các tích trễ được cộng dồn trên mọi đoạn của cùng một kênh, rồi chia cho tổng số mẫu:
+Sau khi trừ $\hat\mu$ và thành phần điện lưới, phần còn lại $\tilde z[n]$ được dùng để ước lượng tự tương quan. Dùng bộ ước lượng chia cho $N$ (chệch nhưng luôn là một tự tương quan hợp lệ) và chỉ đọc đến $|l| \le N/4$. Các đoạn nghỉ ngắn (trung vị 2,3~s) nên tổng các tích trễ được cộng dồn trên mọi đoạn của cùng một kênh, rồi chia cho tổng số mẫu:
 \begin{equation}
   \hat R_z[l] = \frac{\sum_{\text{đoạn}}\sum_{n=l}^{N-1}\tilde z[n]\,\tilde z[n-l]}{\sum_{\text{đoạn}} N},
   \qquad \hat\rho_z[l] = \frac{\hat R_z[l]}{\hat R_z[0]}, \qquad 0 \le l \le 25 .
@@ -37,7 +37,7 @@ Hình~\ref{fig:acf} cho thấy $\hat\rho_z[1] \approx 0{,}92$--$0{,}96$: mẫu s
 
 \section{Mật độ phổ công suất}
 
-PSD được ước lượng bằng phương pháp Welch (Buổi 6) trên các đoạn nghỉ của kênh Center: đoạn con dài $L = 128$ mẫu (1,28~s, độ phân giải khoảng 0,78~Hz), cửa sổ Hann, chồng 50\%. Đoạn nghỉ ngắn (2--5~s) nên không chọn $L$ dài hơn; tổng cộng có 468 đoạn con.
+PSD được ước lượng bằng phương pháp Welch trên các đoạn nghỉ của kênh Center: đoạn con dài $L = 128$ mẫu (1,28~s, độ phân giải khoảng 0,78~Hz), cửa sổ Hann, chồng 50\%. Đoạn nghỉ ngắn (2--5~s) nên không chọn $L$ dài hơn; tổng cộng có 468 đoạn con.
 
 \begin{figure}[!htb]
 \centering
@@ -83,7 +83,7 @@ Center & 209 & 0,946 (0,938; 0,953) & 81,4 (71,0; 92,9)  & --5,9  & 27,8 & 0,20 
 
 Nhận xét về Bảng~\ref{tab:thamso}:
 \begin{itemize}
-  \item $\hat\alpha = 0{,}89$--$0{,}96$, khoảng tin cậy hẹp. Hệ số trí nhớ $\kappa = (1+\alpha)/(1-\alpha)$ vì vậy khoảng 18--55 (Buổi 5): một đoạn nghỉ 200 mẫu chỉ tương đương 4--11 mẫu độc lập khi ước lượng mức nghỉ.
+  \item $\hat\alpha = 0{,}89$--$0{,}96$, khoảng tin cậy hẹp. Hệ số trí nhớ $\kappa = (1+\alpha)/(1-\alpha)$ vì vậy khoảng 18--55: một đoạn nghỉ 200 mẫu chỉ tương đương 4--11 mẫu độc lập khi ước lượng mức nghỉ.
   \item $\hat\sigma_v^2$ ra \textbf{âm} ở 3 kênh, và khoảng tin cậy bootstrap cũng âm hoàn toàn: Right $(-7{,}3;\,-2{,}0)$, Bottom $(-16{,}8;\,-9{,}1)$, Center $(-8{,}3;\,-3{,}8)$. Phương sai không thể âm, nên đây là dấu hiệu mô hình AR(1) + trắng không khớp (cùng kết luận với Hình~\ref{fig:acf}). Trong bộ lọc, $\sigma_v^2$ được đặt bằng $\max(\hat\sigma_v^2, 1/12)$~LSB$^2$, với $1/12$~LSB$^2$ là phương sai lượng tử hóa của ADC.
 \end{itemize}
 

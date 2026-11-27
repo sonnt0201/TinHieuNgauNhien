@@ -3,13 +3,13 @@
 \label{app:code}
 % =====================================================================
 
-Code gồm hai file Python ở thư mục gốc của repo: \texttt{visualize\_pir.py} (đọc dữ liệu) và \texttt{kalman\_pir.py} (hiệu chuẩn, lọc, đánh giá, giao diện). Chỉ cần Python 3, NumPy và Matplotlib. Seed cố định là 6423.
+Code nằm trong project \texttt{DataFilter/}: một hàm \texttt{main} chung, hai bộ lọc ở hai file riêng (\texttt{wiener\_filter.py}, \texttt{kalman\_filter.py}), phần đọc dữ liệu, hiệu chuẩn, Monte Carlo và hình dùng chung. Chỉ cần Python 3, NumPy và Matplotlib. Seed cố định là 6423.
 
 {\small
 \begin{verbatim}
-python kalman_pir.py calibrate              # tham số nhiễu
-python kalman_pir.py evaluate --out M4/BaoCao/hinh
-python kalman_pir.py gui tb/cot3            # giao diện
+python DataFilter/main.py calibrate
+python DataFilter/main.py evaluate --out M4/BaoCao/hinh
+python DataFilter/main.py gui tb/cot3
 \end{verbatim}
 }
 
@@ -17,7 +17,7 @@ Lệnh \texttt{evaluate} sinh mọi hình và số liệu trong báo cáo:
 
 \begin{table}[!htb]
 \centering
-\caption{File do \texttt{kalman\_pir.py evaluate} sinh ra}
+\caption{File do lệnh \texttt{evaluate} sinh ra}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
 \textbf{File} & \textbf{Dùng ở} \\ \midrule
@@ -51,7 +51,7 @@ M3 & (điền khi có nhận xét) & \\
 Theo mục~8.4 của brief:
 \begin{itemize}
   \item \textbf{Công cụ:} Claude (Anthropic), dùng qua Claude Code.
-  \item \textbf{Dùng cho:} viết mã nguồn \texttt{kalman\_pir.py}, sinh hình, soạn bản thảo báo cáo và slide, giải thích khái niệm.
+  \item \textbf{Dùng cho:} viết và gộp mã nguồn \texttt{DataFilter}, sinh hình, soạn bản thảo báo cáo và slide, giải thích khái niệm.
   \item Nhóm chịu trách nhiệm về toàn bộ nội dung và kết quả, và phải giải thích được công thức, code, lựa chọn tham số ở buổi hỏi đáp.
 \end{itemize}
 
@@ -63,7 +63,8 @@ Theo mục~8.4 của brief:
 \toprule
 \textbf{Công việc} & \textbf{Nguyễn Thái Sơn} & \textbf{Vũ Minh Đức} \\ \midrule
 Hiệu chuẩn nhiễu (Chương~\ref{chap:thongke}) & ..\% & ..\% \\
-Thiết kế và lập trình bộ lọc (Chương~\ref{chap:pp}) & ..\% & ..\% \\
+Bộ lọc Wiener FIR (Chương~\ref{chap:pp}) & ..\% & ..\% \\
+Bộ lọc Kalman (Chương~\ref{chap:pp}) & ..\% & ..\% \\
 Monte Carlo và đánh giá (Chương~\ref{chap:ketqua}) & ..\% & ..\% \\
 Báo cáo và slide & ..\% & ..\% \\
 \midrule

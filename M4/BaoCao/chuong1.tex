@@ -18,22 +18,22 @@ Bài toán của phần này là \textbf{ước lượng thành phần chuyển 
   \item ngoài ra còn nhiễu trắng $v[n]$ (lượng tử hóa ADC, nhiễu rộng băng) và có thể có thành phần điện lưới 50~Hz.
 \end{itemize}
 
-Báo cáo chọn ước lượng $y[n]$ ở \emph{đầu ra} mạch, không ước lượng $x[n]$ ở ngõ vào. Lý do: ước lượng $x[n]$ đòi hỏi đưa toàn bộ đáp ứng của mạch $h$ vào mô hình trạng thái, vượt quá phạm vi của phần này. Giới hạn này được nêu lại ở Chương~\ref{chap:ketluan}.
+Báo cáo chọn ước lượng $y[n]$ ở \emph{đầu ra} mạch, không ước lượng $x[n]$ ở ngõ vào. Lý do: ước lượng $x[n]$ đòi hỏi đưa toàn bộ đáp ứng của mạch $h$ vào mô hình của bộ lọc, vượt quá phạm vi của báo cáo. Giới hạn này được nêu lại ở Chương~\ref{chap:ketluan}.
 
 \section{Phạm vi và câu hỏi}
 
-Báo cáo này trình bày \textbf{phần lọc Kalman} của bài tập lớn. Theo yêu cầu ở mục~4 của brief \cite{brief}, cần ít nhất hai phương án, không tính phương án cơ sở (baseline). Hai phương án ở đây là hai bộ lọc Kalman với hai cấu trúc mô hình khác nhau, đây là một dạng ``hai phương án'' mà brief nêu làm ví dụ:
+Theo yêu cầu ở mục~4 của brief \cite{brief}, cần ít nhất hai phương án, không tính phương án cơ sở (baseline). Báo cáo so sánh hai phương án, Wiener và Kalman, đúng cặp mà brief nêu làm ví dụ:
 \begin{itemize}
-  \item \textbf{KF1:} mô hình đơn giản, coi tín hiệu là bước ngẫu nhiên và gộp toàn bộ nhiễu thành nhiễu trắng;
-  \item \textbf{KF2:} mô hình tín hiệu AR(2) và đưa nhiễu màu $c[n]$ vào trạng thái.
+  \item \textbf{Wiener FIR} (Vũ Minh Đức): bộ lọc FIR nhân quả, thiết kế từ tự tương quan của số đo và của nhiễu ước lượng trên dữ liệu;
+  \item \textbf{Kalman} (Nguyễn Thái Sơn): mô hình tín hiệu AR(2) và nhiễu màu $c[n]$ trong trạng thái.
 \end{itemize}
 Hai baseline là số đo thô (chỉ trừ mức nghỉ) và trung bình trượt.
 
 Các câu hỏi cần trả lời:
 \begin{enumerate}[label=\arabic*.]
   \item Nhiễu lúc nghỉ có cấu trúc gì, tham số bao nhiêu, sai số bao nhiêu?
-  \item Lọc Kalman giảm sai số ước lượng $y[n]$ được bao nhiêu so với baseline?
-  \item Mô hình của bộ lọc có khớp với dữ liệu không (kiểm tra innovation)?
+  \item Wiener và Kalman giảm sai số ước lượng $y[n]$ được bao nhiêu so với baseline?
+  \item Mô hình của Kalman có khớp với dữ liệu không (kiểm tra innovation)?
 \end{enumerate}
 
 \section{Chỉ số đánh giá}

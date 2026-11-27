@@ -9,8 +9,22 @@ Mọi phương án đều chạy riêng cho từng kênh, trên chuỗi $d[n] = 
 
 \begin{itemize}
   \item \textbf{Số đo thô:} $\hy[n] = d[n]$. Đây là mức sai số khi không lọc gì.
-  \item \textbf{Trung bình trượt nhân quả} $M$ mẫu: $\hy[n] = \frac1M\sum_{i=0}^{M-1} d[n-i]$. Đây là bộ lọc thông thấp đơn giản nhất. Chọn dạng nhân quả để so sánh công bằng với Kalman (cũng nhân quả).
+  \item \textbf{Trung bình trượt nhân quả} $M$ mẫu: $\hy[n] = \frac1M\sum_{i=0}^{M-1} d[n-i]$. Đây là bộ lọc thông thấp đơn giản nhất. Chọn dạng nhân quả để so sánh công bằng với Wiener và Kalman (cũng nhân quả).
 \end{itemize}
+
+\section{Bộ lọc Wiener FIR}
+
+Bộ lọc Wiener là bộ lọc tuyến tính có sai số bình phương trung bình nhỏ nhất (LMMSE) \cite{wiener1949}, thiết kế chỉ từ tự tương quan của số đo và của tín hiệu. Dạng FIR nhân quả $M$ hệ số ước lượng $y[n]$ từ $M$ số đo gần nhất:
+\begin{equation}
+  \hy[n] = \sum_{k=0}^{M-1} h_\mathrm{W}[k]\, d[n-k], \qquad
+  \sum_{k=0}^{M-1} h_\mathrm{W}[k]\, R_d[l-k] = R_y[l], \quad l = 0, \dots, M-1 .
+\end{equation}
+Hệ phương trình Wiener--Hopf này có ma trận Toeplitz $M\times M$ dựng từ $R_d$. Tín hiệu và nhiễu không tương quan nên $R_d = R_y + R_{c+v}$, do đó $R_y = R_d - R_{c+v}$, với:
+\begin{itemize}
+  \item $R_{c+v}[l]$: tự tương quan của nhiễu, tính trên đoạn nghỉ của nửa hiệu chuẩn như Mục~\ref{chap:thongke}.2, đến lag 39;
+  \item $R_d[l]$: tự tương quan của số đo khi có người, từ 627 đoạn có người dài từ 2~s (khoảng 3320~s mỗi kênh), đã trừ $\hat b$ của bản ghi.
+\end{itemize}
+Tham số tự do là số hệ số $M$. Code nằm trong file \texttt{DataFilter/wiener\_filter.py}.
 
 \section{Bộ lọc Kalman}
 
@@ -30,19 +44,11 @@ Mỗi mẫu gồm hai bước: \emph{dự đoán} từ mô hình (độ bất đ
   S_k &= HP_{k|k-1}H^\top + R, & K_k &= P_{k|k-1}H^\top S_k^{-1}, \\
   \nu_k &= d_k - H\hat\bx_{k|k-1}, & \hat\bx_{k|k} &= \hat\bx_{k|k-1} + K_k\nu_k, \qquad P_{k|k} = (I - K_kH)P_{k|k-1}.
 \end{align}
-Ở đây $\nu_k$ là innovation và $S_k$ là phương sai của nó theo mô hình. Tại thời điểm viết báo cáo, tài liệu của học phần (Buổi 1--6) chỉ nêu tên Kalman, chưa có bài giảng Buổi 8, nên các công thức trên lấy theo dạng chuẩn.
+Ở đây $\nu_k$ là innovation và $S_k$ là phương sai của nó theo mô hình. Tại thời điểm viết báo cáo, tài liệu của học phần mới chỉ nêu tên Kalman, chưa có bài giảng riêng về Kalman, nên các công thức trên lấy theo dạng chuẩn.
 
-Bộ lọc được tự lập trình bằng NumPy như brief yêu cầu (mục~7.3), trong lớp \texttt{KalmanFilter} của \texttt{kalman\_pir.py}. Vì $F$, $H$, $Q$, $R$ không đổi, $P_{k|k}$ và $K_k$ không phụ thuộc số đo. Do đó lớp tính $K_k$ một lần và áp dụng cho nhiều chuỗi cùng lúc, giúp Monte Carlo chạy nhanh.
+Bộ lọc được tự lập trình bằng NumPy như brief yêu cầu (mục~7.3), trong lớp \texttt{KalmanFilter} của \texttt{DataFilter/kalman\_filter.py}. Vì $F$, $H$, $Q$, $R$ không đổi, $P_{k|k}$ và $K_k$ không phụ thuộc số đo. Do đó lớp tính $K_k$ một lần và áp dụng cho nhiều chuỗi cùng lúc, giúp Monte Carlo chạy nhanh.
 
-\subsection{KF1: mô hình đơn giản}
-
-Trạng thái một chiều $\bx_k = [y_k]$, coi tín hiệu là bước ngẫu nhiên và gộp toàn bộ nhiễu thành nhiễu trắng:
-\begin{equation}
-  F = 1, \quad H = 1, \quad Q = q, \quad R = \hat\sigma_z^2 = \hat R_z[0].
-\end{equation}
-KF1 bỏ qua trí nhớ của nhiễu; nó tương đương một bộ làm trơn hàm mũ có hệ số tự chỉnh theo $q/R$.
-
-\subsection{KF2: tín hiệu AR(2) và nhiễu màu trong trạng thái}
+\subsection{Kalman: tín hiệu AR(2) và nhiễu màu trong trạng thái}
 
 Trạng thái $\bx_k = [y_k,\; y_{k-1},\; c_k]^\top$. Tín hiệu chuyển động gần hình sin 0,5--3~Hz được mô tả bằng AR(2) có cặp cực $r e^{\pm j\Omega}$ với $\Omega = 2\pi\cdot 1{,}5/100$ (giữa dải chuyển động) và $r = 0{,}97$. Nhiễu màu là AR(1) với tham số ở Bảng~\ref{tab:thamso}, đúng cách ``đưa nhiễu màu vào trạng thái'' mà brief nêu ở Phụ lục~B.4:
 \begin{equation}
@@ -55,7 +61,7 @@ Giá trị đầu $\hat\bx_{0} = 0$, $P_0 = \mathrm{diag}(\hat\sigma_z^2, \hat\s
 
 \section{Chọn tham số}
 
-Mỗi phương án có một tham số tự do: $M$ của trung bình trượt và $q$ của KF1, KF2. Tham số được chọn trên \emph{nửa hiệu chuẩn} (1802 lần thử bán thực, Chương~\ref{chap:ketqua}) bằng cách quét lưới và lấy giá trị có RMSE trung bình nhỏ nhất. Đánh giá cuối cùng chỉ dùng \emph{nửa kiểm tra}, để kết quả không bị lạc quan vì đã chọn tham số trên chính dữ liệu đánh giá.
+Mỗi phương án có một tham số tự do: $M$ của trung bình trượt và Wiener, $q$ của Kalman. Tham số được chọn trên \emph{nửa hiệu chuẩn} (1802 lần thử bán thực, Chương~\ref{chap:ketqua}) bằng cách quét lưới và lấy giá trị có RMSE trung bình nhỏ nhất. Đánh giá cuối cùng chỉ dùng \emph{nửa kiểm tra}, để kết quả không bị lạc quan vì đã chọn tham số trên chính dữ liệu đánh giá.
 
 \begin{table}[!htb]
 \centering
@@ -66,10 +72,10 @@ Mỗi phương án có một tham số tự do: $M$ của trung bình trượt v
 \textbf{Phương án} & \textbf{Trạng thái} & \textbf{Mô hình} & \textbf{Tham số chọn} \\ \midrule
 Số đo thô & -- & $\hy = z - \hat b$ & -- \\
 Trung bình trượt & -- & Trung bình $M$ mẫu gần nhất & $M = 1$ \\
-KF1 & $[y_k]$ & $y$ bước ngẫu nhiên, nhiễu gộp trắng & $q \approx 3162$ \\
-KF2 & $[y_k, y_{k-1}, c_k]$ & $y$ AR(2) quanh 1,5~Hz, $c$ AR(1) & $q = 10$ \\
+Wiener FIR & -- & FIR nhân quả, $R_y = R_d - R_{c+v}$ & $M = 1$ \\
+Kalman & $[y_k, y_{k-1}, c_k]$ & $y$ AR(2) quanh 1,5~Hz, $c$ AR(1) & $q = 10$ \\
 \bottomrule
 \end{tabularx}
-\end{table} Lưới quét: $M \in \{1, \dots, 20\}$ (7 giá trị), $q$ của KF1 từ $1$ đến $10^5$, của KF2 từ $0{,}1$ đến $10^4$ (11 điểm theo log). Trung bình trượt chọn $M = 1$, tức là không làm trơn: mọi $M > 1$ đều làm RMSE tăng.
+\end{table} Lưới quét: $M$ của trung bình trượt từ 1 đến 20 và của Wiener từ 1 đến 40 (7 giá trị mỗi loại), $q$ của Kalman từ $0{,}1$ đến $10^4$ (11 điểm theo log). Trung bình trượt chọn $M = 1$, tức là không làm trơn. Wiener cũng chọn $M = 1$: bộ lọc chỉ còn một hệ số $h_\mathrm{W}[0] = R_y[0]/R_d[0] = 0{,}94$--$0{,}98$, tức là thu nhỏ số đo một chút. Với $M$ lớn hơn, RMSE trên nửa hiệu chuẩn tăng từ 21,77 lên khoảng 23,4~LSB, vì tự tương quan của chuyển động thật khác của xung giả lập dùng để chấm.
 
-\textbf{Giả thiết.} Kalman tối ưu khi mô hình đúng và nhiễu Gaussian. AR(1) của nhiễu chỉ gần đúng (Chương~\ref{chap:thongke}) và AR(2) của tín hiệu là giả thiết; kiểm tra innovation ở Chương~\ref{chap:ketqua} cho biết chúng lệch đến đâu.
+\textbf{Giả thiết.} Wiener tối ưu khi các quá trình dừng (WSS) và biết đúng tự tương quan. Kalman tối ưu khi mô hình đúng và nhiễu Gaussian. AR(1) của nhiễu chỉ gần đúng (Chương~\ref{chap:thongke}) và AR(2) của tín hiệu là giả thiết; kiểm tra innovation ở Chương~\ref{chap:ketqua} cho biết chúng lệch đến đâu.

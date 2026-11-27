@@ -1,6 +1,6 @@
 \addchap{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
 
-Ký hiệu theo hướng dẫn project của học phần (gọi tắt là \emph{brief}) và bài giảng Buổi 2--6. Brief viết $x_k$ cho vector trạng thái; báo cáo in đậm $\bx_k$ để phân biệt với tín hiệu $x[n]$.
+Ký hiệu theo hướng dẫn project của học phần (gọi tắt là \emph{brief}) và bài giảng của học phần. Brief viết $x_k$ cho vector trạng thái; báo cáo in đậm $\bx_k$ để phân biệt với tín hiệu $x[n]$.
 
 \begin{longtable}{@{}p{3.2cm}p{9.4cm}p{2.2cm}@{}}
 \toprule
@@ -18,12 +18,15 @@ $\sigma_e^2$, $\sigma_v^2$ & Phương sai của $e[n]$ và của $v[n]$ & LSB$^2
 $R_z[l]$, $\rho_z[l]$ & Tự tương quan và tự tương quan chuẩn hóa của số đo & LSB$^2$, -- \\
 $\hat\mu$, $\hat R_z[l]$, $\hat\alpha$ & Giá trị ước lượng từ bản ghi (dấu mũ = ước lượng) & \\
 $N_\mathrm{eff}$, $\kappa$ & Số mẫu hiệu dụng và hệ số trí nhớ, $N_\mathrm{eff} = N/\kappa$ & -- \\
+$d[n] = z[n] - \hat b$ & Số đo đã trừ mức nghỉ, đầu vào của các bộ lọc & LSB \\
+$h_\mathrm{W}[k]$, $M$ & Hệ số và số hệ số của bộ lọc Wiener FIR & \\
+$R_d$, $R_y$, $R_{c+v}$ & Tự tương quan của số đo khi có người, của tín hiệu, của nhiễu & LSB$^2$ \\
 $\bx_k$ & Vector trạng thái của bộ lọc Kalman tại mẫu $k$ & \\
 $F$, $H$, $Q$, $R$ & Ma trận chuyển trạng thái, ma trận đo, hiệp phương sai nhiễu quá trình và nhiễu đo & \\
 $P_{k|k}$, $K_k$ & Hiệp phương sai sai số ước lượng và hệ số Kalman & \\
 $f_s$ & Tần số lấy mẫu, 100~Hz & Hz \\
 \midrule
-KF1, KF2 & Hai phương án lọc Kalman với hai cấu trúc mô hình (Chương~\ref{chap:pp}) & \\
+FIR, LMMSE & Đáp ứng xung hữu hạn; ước lượng tuyến tính sai số bình phương nhỏ nhất & \\
 RMSE & Root mean square error -- căn quân phương sai số & LSB \\
 KTC & Khoảng tin cậy & \\
 ACF, PSD & Hàm tự tương quan, mật độ phổ công suất & \\
