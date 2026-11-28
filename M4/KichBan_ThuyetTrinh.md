@@ -58,7 +58,7 @@ Các tham số q và M được chọn trên nửa hiệu chuẩn bằng cách q
 
 **[Đức]** (cột trái, 0:35) Bộ lọc Wiener ước lượng y[n] bằng tổ hợp tuyến tính của M số đo gần nhất. Hệ số h_W giải từ phương trình Wiener–Hopf, ma trận Toeplitz dựng từ tự tương quan R_d của số đo khi có người, 627 đoạn mỗi kênh. Vế phải là R_y bằng R_d trừ R_{c+v}, trong đó R_{c+v} là tự tương quan của nhiễu lấy từ đoạn nghỉ. Kết quả là chọn M bằng 1: bộ lọc chỉ còn một hệ số, từ 0,94 đến 0,98. M lớn hơn làm RMSE tăng, vì tự tương quan của chuyển động thật khác xung dùng để chấm.
 
-**[Sơn]** (cột phải, 0:45) Với Kalman, mỗi mẫu có hai bước: dự đoán từ mô hình, rồi cập nhật bằng số đo mới qua hệ số K, theo innovation z trừ H nhân x. K lớn thì bộ lọc bám số đo, K nhỏ thì bộ lọc tin dự đoán. Tham số q là phương sai nhiễu quá trình của y. Hình dưới cho thấy độ nhạy: q quá nhỏ làm bộ lọc nén tín hiệu và RMSE tăng mạnh, tốt nhất quanh q bằng 10. Nhân R từ 0,1 đến 10 lần gần như không đổi RMSE, vì phần nhiễu màu đã nằm trong trạng thái. Cả hai bộ lọc đều do nhóm tự lập trình bằng NumPy.
+**[Sơn]** (cột phải, 0:45) Với Kalman, mỗi mẫu có hai bước: dự đoán từ mô hình, rồi cập nhật bằng số đo mới qua hệ số K, (theo innovation z trừ H nhân x). K lớn thì bộ lọc bám số đo, K nhỏ thì bộ lọc tin dự đoán. Tham số q là phương sai nhiễu quá trình của y. Hình 2 cho thấy độ nhạy: q quá nhỏ làm bộ lọc nén tín hiệu và "RMSE tăng mạnh, tốt nhất quanh q bằng 10". Nhân R từ 0,1 đến 10 lần gần như không đổi RMSE, vì phần nhiễu màu đã nằm trong trạng thái.
 
 ## Slide 7 (1:00) [Đức]
 
