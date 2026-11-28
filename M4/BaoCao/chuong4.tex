@@ -30,7 +30,7 @@ Tham số tự do là số hệ số $M$. Code nằm trong file \texttt{DataFilt
 
 \subsection{Mô hình trạng thái}
 
-Bộ lọc Kalman cần một mô hình trạng thái (brief mục~3.3: ``Kalman cần mô hình trạng thái và biết $Q$, $R$''):
+Bộ lọc Kalman cần một mô hình trạng thái (theo hướng dẫn học phần \cite{brief}: ``Kalman cần mô hình trạng thái và biết $Q$, $R$''):
 \begin{equation}
   \bx_{k+1} = F\bx_k + \mathbf{w}_k, \qquad d_k = H\bx_k + v_k,
 \end{equation}
@@ -46,11 +46,11 @@ Mỗi mẫu gồm hai bước: \emph{dự đoán} từ mô hình (độ bất đ
 \end{align}
 Ở đây $\nu_k$ là innovation và $S_k$ là phương sai của nó theo mô hình. Tại thời điểm viết báo cáo, tài liệu của học phần mới chỉ nêu tên Kalman, chưa có bài giảng riêng về Kalman, nên các công thức trên lấy theo dạng chuẩn.
 
-Bộ lọc được tự lập trình bằng NumPy như brief yêu cầu (mục~7.3), trong lớp \texttt{KalmanFilter} của \texttt{DataFilter/kalman\_filter.py}. Vì $F$, $H$, $Q$, $R$ không đổi, $P_{k|k}$ và $K_k$ không phụ thuộc số đo. Do đó lớp tính $K_k$ một lần và áp dụng cho nhiều chuỗi cùng lúc, giúp Monte Carlo chạy nhanh.
+Bộ lọc được tự lập trình bằng NumPy như hướng dẫn học phần yêu cầu \cite{brief}, trong lớp \texttt{KalmanFilter} của \texttt{DataFilter/kalman\_filter.py}. Vì $F$, $H$, $Q$, $R$ không đổi, $P_{k|k}$ và $K_k$ không phụ thuộc số đo. Do đó lớp tính $K_k$ một lần và áp dụng cho nhiều chuỗi cùng lúc, giúp Monte Carlo chạy nhanh.
 
 \subsection{Kalman: tín hiệu AR(2) và nhiễu màu trong trạng thái}
 
-Trạng thái $\bx_k = [y_k,\; y_{k-1},\; c_k]^\top$. Tín hiệu chuyển động gần hình sin 0,5--3~Hz được mô tả bằng AR(2) có cặp cực $r e^{\pm j\Omega}$ với $\Omega = 2\pi\cdot 1{,}5/100$ (giữa dải chuyển động) và $r = 0{,}97$. Nhiễu màu là AR(1) với tham số ở Bảng~\ref{tab:thamso}, đúng cách ``đưa nhiễu màu vào trạng thái'' mà brief nêu ở Phụ lục~B.4:
+Trạng thái $\bx_k = [y_k,\; y_{k-1},\; c_k]^\top$. Tín hiệu chuyển động gần hình sin 0,5--3~Hz được mô tả bằng AR(2) có cặp cực $r e^{\pm j\Omega}$ với $\Omega = 2\pi\cdot 1{,}5/100$ (giữa dải chuyển động) và $r = 0{,}97$. Nhiễu màu là AR(1) với tham số ở Bảng~\ref{tab:thamso}, đúng cách ``đưa nhiễu màu vào trạng thái'' mà hướng dẫn học phần nêu \cite{brief}:
 \begin{equation}
   F = \begin{bmatrix} 2r\cos\Omega & -r^2 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & \hat\alpha \end{bmatrix}, \quad
   H = \begin{bmatrix} 1 & 0 & 1 \end{bmatrix}, \quad

@@ -5,7 +5,7 @@
 
 \section{Thiết kế Monte Carlo trên dữ liệu bán thực}
 
-Mỗi lần thử lấy một đoạn nghỉ thật và chèn vào đó một xung chuyển động đã biết (brief mục~5.4: mô phỏng hiệu chuẩn từ dữ liệu thật):
+Mỗi lần thử lấy một đoạn nghỉ thật và chèn vào đó một xung chuyển động đã biết (cách ``mô phỏng hiệu chuẩn từ dữ liệu thật'' của hướng dẫn học phần \cite{brief}):
 \begin{enumerate}[label=\arabic*.]
   \item Tạo $x[n]$ là một đoạn hình sin có cửa sổ Hann: tần số $f \sim U[0{,}5;\,3]$~Hz, dài 1--2 chu kỳ, vị trí bắt đầu ngẫu nhiên.
   \item Cho $x[n]$ qua mô hình rời rạc của mạch (Bảng~\ref{tab:mach}) để được $y[n]$, rồi chỉnh biên độ để đỉnh $|y[n]|$ phân bố đều theo log trong khoảng 49--638~LSB (phân vị 10--90\% của đỉnh khi có người, Mục~\ref{sec:dulieu}).
@@ -82,7 +82,7 @@ Hình~\ref{fig:nhay} cho thấy:
 
 \section{Kiểm tra innovation}
 
-Chạy Kalman với tham số đã chọn trên các đoạn nghỉ của nửa kiểm tra (không chèn xung), rồi xét innovation chuẩn hóa $\nu_k/\sqrt{S_k}$. Nếu mô hình đúng, chuỗi này có trung bình 0, phương sai 1 và là nhiễu trắng (brief mục~5.4). Tự tương quan được so với dải $\pm1{,}96/\sqrt{N}$.
+Chạy Kalman với tham số đã chọn trên các đoạn nghỉ của nửa kiểm tra (không chèn xung), rồi xét innovation chuẩn hóa $\nu_k/\sqrt{S_k}$. Nếu mô hình đúng, chuỗi này có trung bình 0, phương sai 1 và là nhiễu trắng \cite{brief}. Tự tương quan được so với dải $\pm1{,}96/\sqrt{N}$.
 
 \begin{table}[!htb]
 \centering

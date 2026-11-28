@@ -1,8 +1,8 @@
 # Kịch bản thuyết trình M4: Lọc Wiener và Kalman cho tín hiệu PIR
 
-Tổng thời lượng khoảng 9 phút 50 giây (tốc độ nói khoảng 140 từ/phút). Brief mục 7.4 giới hạn video tối đa 10 phút, phần vượt quá không được tính, nên kịch bản dừng ở 10 phút. Nếu cần nói đủ 12 phút (ví dụ khi trình bày trực tiếp), thêm các ý trong mục "Phần mở rộng" ở cuối.
+Tổng thời lượng khoảng 9 phút 50 giây (tốc độ nói khoảng 140 từ/phút). Video nộp bài giới hạn tối đa 10 phút và phần vượt quá không được tính, nên kịch bản dừng ở 10 phút. Nếu cần nói đủ 12 phút (ví dụ khi trình bày trực tiếp), thêm các ý trong mục "Phần mở rộng" ở cuối.
 
-Ký hiệu người nói: **[Sơn]** Nguyễn Thái Sơn, **[Đức]** Vũ Minh Đức. Đức trình bày toàn bộ trừ phần Kalman; Sơn chỉ trình bày phần Kalman (cột Kalman ở slide 6 và slide 10), theo yêu cầu của brief mục 7.4 là mỗi người nói phần mình làm chính. Sơn nói khoảng 1 phút 35 giây, Đức khoảng 8 phút 15 giây.
+Ký hiệu người nói: **[Sơn]** Nguyễn Thái Sơn, **[Đức]** Vũ Minh Đức. Đức trình bày toàn bộ trừ phần Kalman; Sơn chỉ trình bày phần Kalman (cột Kalman ở slide 6 và slide 10), vì mỗi người cần nói phần mình làm chính. Sơn nói khoảng 1 phút 35 giây, Đức khoảng 8 phút 15 giây.
 
 | Slide | Nội dung | Người nói | Thời gian |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Có một chi tiết: phương sai nhiễu trắng ước lượng ra không dư
 
 ## Slide 5 (0:50) [Đức]
 
-Brief yêu cầu ít nhất hai phương án, không tính baseline. Nhóm so sánh hai bộ lọc: Wiener FIR và Kalman, đúng cặp mà brief nêu làm ví dụ.
+Bài toán cần so sánh ít nhất hai phương án, ngoài các phương án cơ sở. Nhóm chọn hai bộ lọc: Wiener FIR và Kalman, hai bộ lọc quen thuộc trong học phần.
 
 Có hai baseline. Một là số đo thô, chỉ trừ b. Hai là trung bình trượt M mẫu, và quét ra M bằng 1, tức là không làm trơn. Wiener là bộ lọc FIR nhân quả, tham số M. Kalman có trạng thái ba chiều: y_k, y_k trừ 1 và c_k, trong đó y là AR(2) quanh 1,5 Hz và c là AR(1) của nhiễu màu. Chi tiết Kalman do bạn Sơn trình bày ở slide 6.
 
@@ -80,7 +80,7 @@ Cần nói thẳng là mức cải thiện nhỏ: chỉ khoảng 0,1 dB, và kho
 
 ## Slide 10 (0:50) [Sơn]
 
-Trên dữ liệu thật không có giá trị thật của y[n], nên theo brief mục 5.4 nhóm dùng thêm một chỉ số không cần giá trị thật: innovation của Kalman. Chỉ số này không đo bộ lọc chính xác đến đâu, mà kiểm tra mô hình của bộ lọc có nhất quán với dữ liệu hay không. Độ chính xác đã được chấm bằng Monte Carlo ở slide 7. Nếu mô hình đúng, innovation chuẩn hóa có trung bình 0, phương sai 1 và là nhiễu trắng.
+Trên dữ liệu thật không có giá trị thật của y[n], nên nhóm dùng thêm một chỉ số không cần giá trị thật: innovation của Kalman. Chỉ số này không đo bộ lọc chính xác đến đâu, mà kiểm tra mô hình của bộ lọc có nhất quán với dữ liệu hay không. Độ chính xác đã được chấm bằng Monte Carlo ở slide 7. Nếu mô hình đúng, innovation chuẩn hóa có trung bình 0, phương sai 1 và là nhiễu trắng.
 
 Kết quả trên đoạn nghỉ của nửa kiểm tra: trung bình gần 0, nhưng phương sai chuẩn hóa chỉ từ 0,54 đến 0,63, nhỏ hơn 1. Tự tương quan của innovation ở nhiều độ trễ nằm ngoài dải cộng trừ 1,96 trên căn N. Nghĩa là innovation chưa trắng, mô hình nhiễu chưa đủ tốt, chủ yếu vì AR(1) chưa khớp tự tương quan thật. Mô hình ước lượng nhiễu hơi lớn hơn thực tế.
 
@@ -112,6 +112,6 @@ Em xin cảm ơn thầy và các bạn đã lắng nghe. Nhóm sẵn sàng trả
 
 - **Vì sao Wiener chọn M bằng 1?** Tự tương quan của chuyển động thật khác xung giả lập dùng để chấm, M lớn làm RMSE tăng từ 21,77 lên khoảng 23,4 trên nửa hiệu chuẩn.
 - **Vì sao Kalman chỉ cải thiện 4%?** Nhiễu màu cùng dải tần với chuyển động, nên bộ lọc khó tách.
-- **Dữ liệu thật không có giá trị thật thì đánh giá thế nào?** Innovation (brief mục 5.4) và mô phỏng bán thực: đoạn nghỉ thật cộng xung đã biết.
+- **Dữ liệu thật không có giá trị thật thì đánh giá thế nào?** Innovation và mô phỏng bán thực: đoạn nghỉ thật cộng xung đã biết.
 - **Bỏ thành phần 50 Hz có đúng không?** Đo được 0,17 đến 0,24 LSB, nhỏ hơn nhiều so với độ lệch chuẩn nhiễu khoảng 21 đến 28 LSB.
 - **Có cần thích nghi không?** Chưa có số liệu kiểm tra tham số đổi theo thời gian; trả lời bằng lập luận và nêu rõ là chưa kiểm chứng.
